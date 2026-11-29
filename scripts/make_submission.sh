@@ -21,8 +21,14 @@ ZIP="submission/$NAME.zip"
 
 echo "building the submission package..."
 
-# 1. the report, regenerated so the PDF can never lag the Markdown
-python3 tools/make_report_pdf.py
+# 1. the report. report-latex/report.tex is the SUBMITTED report: it carries
+#    the title page, the student declaration and the figures. docs/REPORT.md is
+#    the repository's readable copy of the same material. Both are rebuilt here
+#    so neither can lag behind an edit.
+make --no-print-directory -C report-latex
+cp report-latex/report.pdf submission/COEN320_ATC_Report.pdf
+python3 tools/make_report_pdf.py > /dev/null &&     mv submission/COEN320_ATC_Report.pdf /tmp/_md_report.pdf 2>/dev/null || true
+cp report-latex/report.pdf submission/COEN320_ATC_Report.pdf
 
 # 2. the project files must be valid for both required architectures
 python3 tools/check_cproject.py
@@ -52,6 +58,9 @@ mkdir -p "$STAGE/docs"
 cp docs/*.md docs/sample_frame.txt "$STAGE/docs/"
 cp Makefile README.md .gitignore "$STAGE/"
 cp submission/COEN320_ATC_Report.pdf "$STAGE/"
+# The report source travels with the submission.
+mkdir -p "$STAGE/report-latex"
+cp report-latex/report.tex report-latex/Makefile "$STAGE/report-latex/"
 
 # Nothing built, nothing from a run.
 find "$STAGE" -name '*.o' -o -name '*.d' -o -name 'build' -type d \
@@ -88,9 +97,9 @@ if [[ "$pages" -lt 10 ]]; then
     echo "  REPORT TOO SHORT: $pages pages, minimum is 10"; fail=1
 fi
 
-if grep -rq "fill in" "$STAGE/docs/REPORT.md"; then
-    echo "  WARNING: docs/REPORT.md still contains a 'fill in' placeholder"
-    echo "           (section 11, team contributions) - complete it before submitting"
+if grep -q "November 30, 2026" report-latex/report.tex; then
+    echo "  CHECK: the report title page says 'November 30, 2026'."
+    echo "         Set \\submissiondate in report-latex/report.tex to the real date."
 fi
 
 n=$(wc -l <<< "$listing")

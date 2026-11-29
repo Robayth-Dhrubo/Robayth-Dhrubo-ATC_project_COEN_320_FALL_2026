@@ -1,0 +1,780 @@
+\documentclass[12pt, a4paper]{article}
+
+% -----------------------------------------------------------------------------
+% PACKAGES
+% -----------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+% Long \texttt{} identifiers (path names, MsgSend/MsgReceive/MsgReply) cannot
+% hyphenate, so they run past the right margin. Let them break after / and _
+% without inserting a visible hyphen.
+\usepackage{xurl}
+\newcommand{\bk}{\discretionary{}{}{}}
+% Let TeX stretch interword space a little more before it gives up and lets a
+% line run past the margin. This is the conventional fix for paragraphs that
+% are dense with unhyphenatable \texttt{} identifiers.
+\setlength{\emergencystretch}{3em}
+\usepackage{tikz}
+\usetikzlibrary{shapes, arrows.meta, positioning, fit, backgrounds, shadows, calc}
+
+% -----------------------------------------------------------------------------
+% CONFIGURATION
+% -----------------------------------------------------------------------------
+\geometry{top=1in, bottom=1in, left=1in, right=1in}
+\setlength{\parskip}{0.8em}
+\setlength{\parindent}{0pt}
+
+% >>> SET THIS BEFORE SUBMITTING <<<
+\newcommand{\submissiondate}{November 30, 2026}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={COEN 320 ATC Project Report},
+    pdfauthor={Robayth Dhrubo}
+}
+
+% Code Style
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single
+}
+\lstset{style=mystyle}
+
+% -----------------------------------------------------------------------------
+% TIKZ DIAGRAM STYLES
+% -----------------------------------------------------------------------------
+\tikzstyle{module} = [rectangle, minimum width=4cm, minimum height=0.8cm, text centered, draw=green!40!black, fill=green!60!black, text=white, font=\bfseries]
+\tikzstyle{module_body} = [rectangle, minimum width=4cm, minimum height=2cm, text width=3.8cm, align=left, draw=black, fill=white, text=black, font=\footnotesize, anchor=north]
+
+\tikzstyle{shm_header} = [rectangle, minimum width=4cm, minimum height=0.8cm, text centered, draw=red!40!black, fill=red!60!black, text=white, font=\bfseries]
+\tikzstyle{shm_body} = [rectangle, minimum width=4.6cm, minimum height=2.5cm, text width=4.4cm, align=left, draw=black, fill=white, text=black, font=\footnotesize, anchor=north]
+
+\tikzstyle{blue_proc} = [rectangle, minimum width=4cm, minimum height=0.8cm, text centered, draw=blue!40!black, fill=blue!20, text=black, font=\bfseries]
+\tikzstyle{blue_body} = [rectangle, minimum width=4cm, minimum height=1.5cm, text width=3.8cm, align=left, draw=blue!40!black, fill=white, text=black, font=\footnotesize, anchor=north]
+
+\tikzstyle{terminator} = [ellipse, minimum width=3cm, minimum height=1cm, text centered, draw=orange!80!black, fill=orange!20]
+
+\tikzstyle{arrow} = [thick,->,>=Stealth]
+
+% =============================================================================
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% TITLE PAGE
+% -----------------------------------------------------------------------------
+\begin{titlepage}
+\begin{center}
+
+\textbf{\LARGE Concordia University}\\[0.5cm]
+\textbf{\Large Gina Cody School of Engineering and Computer Science}\\[0.3cm]
+\textbf{\Large COEN 320: Introduction to Real-Time Systems}\\[1.5cm]
+
+\hrule
+\vspace{0.5cm}
+{\LARGE \textbf{Project Report -- Experiments 4 and 5}}\\[0.3cm]
+{\LARGE \textbf{Simplified En-Route Air Traffic\\Monitoring and Control}}\\[0.3cm]
+{\large \textit{A Real-Time Implementation on QNX Neutrino RTOS}}
+\vspace{0.5cm}
+\hrule
+
+\vspace{2cm}
+
+\begin{flushleft}
+\textbf{Submitted by:}\\
+Robayth Dhrubo\\
+Student ID: 40123503\\[1cm]
+
+\textbf{Lab partner:}\\
+N/A (individual submission)\\[1cm]
+
+\textbf{Professor:}\\
+Ahmed Bali\\[1cm]
+
+\textbf{Lecture Section:}\\
+SECT PJ-X\\[1cm]
+
+\textbf{Submission Date:}\\
+\submissiondate\\[2cm]
+
+\textbf{\emph{I certify that this submission is my original work and meets the Faculty's Expectations of Originality.}}
+\end{flushleft}
+
+\vfill
+
+\end{center}
+\end{titlepage}
+
+\newpage
+
+% -----------------------------------------------------------------------------
+% ABSTRACT
+% -----------------------------------------------------------------------------
+\begin{abstract}
+This report presents the design, implementation and real-time analysis of a simplified en-route Air Traffic Control (ATC) system on the QNX Neutrino RTOS. The system monitors a three-dimensional sector measuring $100{,}000 \times 100{,}000$ units horizontally and $25{,}000$ units vertically, with its floor $15{,}000$\,ft above sea level, and predicts losses of separation before they occur.
+
+The implementation consists of three cooperating QNX processes. \texttt{Lab4\_ATC} hosts the aircraft tasks and the primary/secondary surveillance radar; \texttt{ATC\_Computer} performs separation monitoring and hosts the operator console and the communication system; \texttt{Display} renders the controller's plan view and annunciates alarms. They communicate exactly as the project description prescribes: QNX synchronous message passing (\texttt{MsgSend}/\bk\texttt{MsgReceive}/\bk\texttt{MsgReply}) between aircraft and radar and between the computer system and the display, and a POSIX shared-memory segment for the radar picture.
+
+Two design decisions account for most of the measured timing margin. The shared radar picture is guarded by a \emph{seqlock} rather than a mutex, so readers are wait-free and the radar sweep -- the most timing-critical task in the system -- never blocks behind a reader. And the separation predicate is solved in \emph{closed form}, as the intersection of three time intervals, rather than by sampling the look-ahead window second by second: the result is exact where sampling is not, and costs $O(1)$ per aircraft pair regardless of the horizon.
+
+The system was measured under six load conditions from 3 to 72 aircraft. No task missed a deadline in any scenario. Exact response-time analysis places total processor utilisation at 1.87\,\% and the worst-case latency of the radar-to-alarm chain at 18.2\,ms against a 1000\,ms budget.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% -----------------------------------------------------------------------------
+\section{Introduction}
+
+\subsection{Project Overview}
+Air traffic control is the textbook example of a hard real-time system. It is concurrent, it is distributed across cooperating subsystems, its inputs arrive on a fixed cadence from physical sensors, and the cost of a missed deadline is measured in lives rather than in dropped frames.
+
+This project implements and analyses the \textbf{en-route} portion of such a system: the controller that owns an aircraft from the moment a neighbouring TRACON hands it off until it is handed off to the next one. The goal was not only to model the physics of flight, but to engineer the software architecture that guarantees data consistency and timely execution on a single-processor RTOS.
+
+\subsection{Objectives}
+\begin{enumerate}
+    \item \textbf{Concurrency modelling:} treat each aircraft as an independent periodic task that updates its position every second and answers radar interrogations on demand.
+    \item \textbf{IPC:} use shared memory for the high-volume airspace snapshot and QNX message passing for sporadic control events, as the project description specifies.
+    \item \textbf{Synchronisation:} solve the single-writer/multiple-reader problem without allowing a reader to delay the radar sweep.
+    \item \textbf{Safety analysis:} detect separation violations in three dimensions, both now and over an operator-adjustable future horizon.
+    \item \textbf{Operator interaction:} provide a console that can retune the look-ahead, request augmented information, and issue speed, altitude and position orders at run time.
+    \item \textbf{Real-time analysis:} measure the execution time of every process and test the task set for feasibility under rate-monotonic fixed-priority assignment.
+\end{enumerate}
+
+\subsection{Scope}
+The sector is $100{,}000$ units in $X$, $100{,}000$ in $Y$ and $25{,}000$ in $Z$, the floor at $15{,}000$\,ft and the ceiling therefore at $40{,}000$\,ft. Scenarios are loaded from a plain-text flight plan. The system provides a text plan view, a vertical profile, a flight list, an operator console, an alarm path, an airspace history log written every 30 seconds, and a log of every operator request.
+
+% -----------------------------------------------------------------------------
+\section{Theoretical Background}
+
+\subsection{Rate-monotonic scheduling}
+Every active task in the system is periodic; sporadic events are handled by periodic polling, as the project description requires. Priorities are assigned by rate monotonic -- the shortest period gets the highest priority -- with ties broken by criticality so that a transient overload degrades display fidelity before it degrades collision prediction.
+
+The Liu \& Layland sufficient bound for $n$ independent periodic tasks with $D_i = T_i$ is
+\begin{equation}
+    U = \sum_{i=1}^{n} \frac{C_i}{T_i} \;\leq\; n\left(2^{1/n} - 1\right)
+\end{equation}
+where $C_i$ is the worst-case execution time and $T_i$ the period. Because that test is only sufficient, Section~\ref{sec:rma} also solves the exact response-time recurrence, which is necessary and sufficient for preemptive fixed-priority scheduling of this task model.
+
+\subsection{Separation minima and the shape of the predicate}
+\label{sec:predicate}
+The regulatory requirement is that an aircraft must keep at least $1000$ units vertically and $3000$ units horizontally from another aircraft. Turning that sentence into a predicate is the single most important decision in the project. Separation is lost only when \emph{every} minimum is breached at the same instant:
+\begin{equation}
+\label{eq:violation}
+    \mathrm{violation}(t) \;\equiv\; |\Delta x(t)| < 3000 \;\wedge\; |\Delta y(t)| < 3000 \;\wedge\; |\Delta z(t)| < 1000
+\end{equation}
+
+It is a \textbf{conjunction}, not a disjunction. Two aircraft directly above one another but $20{,}000$ units apart horizontally are legally separated, and so are two at the same position but $5000$\,ft apart vertically. A detector that ORed the axes together, or ignored altitude, would flood the controller with false alarms --- and an alarm that cries wolf is worse than no alarm, because the controller learns to ignore it.
+
+\subsection{Inter-process communication}
+Two QNX mechanisms are used, each where it fits:
+\begin{itemize}
+    \item \textbf{Synchronous message passing} (\texttt{MsgSend}/\bk\texttt{MsgReceive}/\bk\texttt{MsgReply}) for state-changing control events: aircraft entering and leaving the sector, the radar interrogating a transponder, the communication system delivering an order, and the computer system raising an alarm. The sender blocks until the receiver replies, which gives acknowledgement semantics for free.
+    \item \textbf{Shared memory} (\texttt{shm\_open}/\bk\texttt{ftruncate}/\bk\texttt{mmap}) for the radar picture. The radar publishes one complete snapshot; the computer system and the display map it \emph{read-only}. This avoids the message explosion that would follow from unicasting every aircraft's position to every subscriber on every sweep, and read-only mapping means a bug in a consumer cannot corrupt everyone's view of the sector.
+\end{itemize}
+
+\subsection{The readers--writers problem, and why a mutex is the wrong tool}
+\label{sec:seqlock}
+The snapshot is a classic single-writer, multiple-reader resource, and a naive implementation risks \emph{tearing}: a reader could observe a half-written sweep. The obvious fix is a mutex, and it is the wrong choice here. The radar sweep is the most timing-critical task in the system, and a mutex would let a descheduled reader delay it.
+
+A \textbf{seqlock} inverts the cost. The writer increments a counter to an odd value before touching the payload and to an even value afterwards. A reader samples the counter, copies, and resamples; if either sample is odd or the two differ, the snapshot was torn and the reader simply retries. Readers are wait-free, the writer never blocks, and no reader can ever act on half a sweep. The cost is that a reader may retry under heavy write pressure, which is bounded here because there is exactly one writer on a fixed 1\,Hz period.
+
+% -----------------------------------------------------------------------------
+\section{System Architecture}
+
+\subsection{Process decomposition}
+Three processes are required by the lab, and the split is also the right one: the display can crash and restart without disturbing surveillance, and the computer system maps the picture read-only.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Process} & \textbf{Role} & \textbf{Threads} \\
+\midrule
+\texttt{Lab4\_ATC}     & aircraft tasks + PSR/SSR radar          & $2$ per aircraft, plus 4 \\
+\texttt{ATC\_Computer} & separation monitor, console, comms      & 5 \\
+\texttt{Display}       & plan view and alarm annunciator         & 2 \\
+\bottomrule
+\end{tabular}
+\caption{The three cooperating QNX processes.}
+\end{table}
+
+\subsection{Why each aircraft runs two threads}
+\label{sec:twothreads}
+The project imposes two different timing requirements on an aircraft: it must update its location every second, and it must answer radar requests \emph{every time the radar requests them}. Those are a periodic task and an event-driven server, so the aircraft runs both.
+
+Serving interrogations from inside the 1\,Hz loop cannot work beyond a single aircraft: the radar blocks in \texttt{MsgSend} until that aircraft comes round to its next receive, so a sequential sweep of $N$ aircraft takes up to $N$ seconds and the radar misses its period from the second aircraft onwards. Giving the transponder its own thread bounds interrogation latency by a mutex hold time -- microseconds -- instead of by the aircraft's period. Section~\ref{sec:results} shows the consequence: sweep time stays in the low milliseconds at 72 aircraft.
+
+\subsection{Architecture diagram}
+\begin{figure}[H]
+    \centering
+    \resizebox{0.95\textwidth}{!}{
+    \begin{tikzpicture}[node distance=2cm]
+
+        \node (ac_head) [module] {Aircraft $1 \ldots N$};
+        \node (ac_bod) [module_body, below=0cm of ac_head] {
+            Position task, $T=1$\,s\\
+            Transponder thread\\
+            \texttt{dhrubo\_plane<id>}
+        };
+
+        \node (rad_head) [module, right=3.5cm of ac_head] {Radar (PSR/SSR)};
+        \node (rad_bod) [module_body, below=0cm of rad_head] {
+            Handoff server\\
+            Sweep task, $T=1$\,s\\
+            \texttt{dhrubo\_Radar}
+        };
+
+        \node (shm_head) [shm_header, below=2.2cm of rad_bod] {SHARED MEMORY};
+        \node (shm_bod) [shm_body, below=0cm of shm_head] {
+            \texttt{/dhrubo\_radar\_shared\_mem}\\
+            \texttt{plane\_data[100]}\\
+            \texttt{count}, \texttt{timestamp}\\
+            \texttt{atomic<uint32> seq}\\
+            seqlock: single writer
+        };
+
+        \node (comp_head) [module, left=3.5cm of shm_head] {Computer System};
+        \node (comp_bod) [module_body, below=0cm of comp_head] {
+            Collision check, $T=1$\,s\\
+            Operator console, $T=0.5$\,s\\
+            History log, $T=30$\,s\\
+            Communication system
+        };
+
+        \node (disp_head) [module, below=2.2cm of shm_bod] {Data Display};
+        \node (disp_bod) [module_body, below=0cm of disp_head] {
+            Plan view, $T=5$\,s\\
+            Vertical profile\\
+            Alarm server\\
+            \texttt{dhrubo\_display}
+        };
+
+        \draw [arrow] (rad_bod.west) -- node[fill=white, font=\small, align=center] {interrogate\\ \texttt{MsgSend}} (ac_bod.east);
+        \draw [arrow] (ac_head.north) -- ++(0,0.9) -| node[fill=white, font=\small, pos=0.25] {\texttt{ENTER}/\texttt{EXIT\_AIRSPACE}} (rad_head.north);
+        \draw [arrow] (rad_bod.south) -- node[fill=white, font=\small] {write (seqlock)} (shm_head.north);
+        \draw [arrow] (shm_bod.west) -- node[fill=white, font=\small] {read-only} (comp_bod.east);
+        \draw [arrow] (shm_bod.south) -- node[fill=white, font=\small] {read-only} (disp_head.north);
+        \draw [arrow] (comp_bod.south) |- node[fill=white, font=\small, pos=0.75] {alarms \texttt{MsgSend}} (disp_head.west);
+        \draw [arrow] (comp_bod.west) -- ++(-1.2,0) |- node[fill=white, font=\small, pos=0.25] {\texttt{send(R,m)} orders} (ac_bod.west);
+
+    \end{tikzpicture}
+    }
+    \caption{Process and data-path architecture. Solid paths are QNX message passing except the two marked read-only, which are shared-memory mappings.}
+    \label{fig:arch}
+\end{figure}
+
+\subsection{IPC namespace}
+Every channel name and the shared-memory object name are built from one macro in \texttt{ATCConfig.h}:
+
+\begin{lstlisting}[language=C++, caption={Group-prefixed IPC names.}]
+#define ATC_GROUP                "dhrubo"
+#define ATC_RADAR_CHANNEL        ATC_GROUP "_Radar"
+#define ATC_PLANE_CHANNEL_PREFIX ATC_GROUP "_plane"
+#define ATC_DISPLAY_CHANNEL      ATC_GROUP "_display"
+#define ATC_COMPUTER_CHANNEL     ATC_GROUP "_computer"
+#define ATC_SHM_NAME             "/" ATC_GROUP "_radar_shared_mem"
+\end{lstlisting}
+
+This is the handout's ``shared resource uniqueness'' requirement: several groups share one target, and two of them registering \texttt{Radar} would silently steal each other's aircraft. The prefix is overridable at build time with \texttt{-DATC\_GROUP='"team7"'}.
+
+% -----------------------------------------------------------------------------
+\section{Data Flow and Execution Logic}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.8\textwidth}{!}{
+    \begin{tikzpicture}[node distance=1.1cm]
+
+        \node (start) [terminator] {START};
+
+        \node (p1_head) [blue_proc, below=0.7cm of start] {1. \texttt{Lab4\_ATC} starts};
+        \node (p1_bod)  [blue_body, below=0cm of p1_head] {
+            Creates shared memory\\
+            Registers radar channel\\
+            Parses the flight plan\\
+            Spawns aircraft threads
+        };
+
+        \node (p2_head) [blue_proc, below=0.9cm of p1_bod] {2. Aircraft enter};
+        \node (p2_bod)  [blue_body, below=0cm of p2_head] {
+            Wait for arrival time\\
+            Attach own channel\\
+            Send \texttt{ENTER\_AIRSPACE}\\
+            Integrate every second
+        };
+
+        \node (p3_head) [blue_proc, below=0.9cm of p2_bod] {3. Radar sweep (1\,s)};
+        \node (p3_bod)  [blue_body, below=0cm of p3_head] {
+            Interrogate each aircraft\\
+            Assemble the sweep\\
+            Publish under the\\ \mbox{seqlock}
+        };
+
+        \node (shm_head) [shm_header, below=0.9cm of p3_bod] {SHARED MEMORY};
+        \node (shm_bod)  [shm_body,  below=0cm of shm_head] {
+            Wait-free readers\\
+            Writer never blocks\\
+            Torn reads retried
+        };
+
+        \node (p4_head) [blue_proc, below left=1.1cm and 0.4cm of shm_bod] {4. Computer system};
+        \node (p4_bod)  [blue_body, below=0cm of p4_head] {
+            Read snapshot (1\,s)\\
+            Predict violations\\
+            Alarm the display\\
+            Log airspace (30\,s)
+        };
+
+        \node (p5_head) [blue_proc, below right=1.1cm and 0.4cm of shm_bod] {5. Display};
+        \node (p5_bod)  [blue_body, below=0cm of p5_head] {
+            Read snapshot (5\,s)\\
+            Plan view + profile\\
+            Annunciate alarms
+        };
+
+        \node (end) [terminator, below=5.2cm of shm_bod] {Sector drains, END};
+
+        \draw [arrow] (start) -- (p1_head);
+        \draw [arrow] (p1_bod) -- (p2_head);
+        \draw [arrow] (p2_bod) -- (p3_head);
+        \draw [arrow] (p3_bod) -- (shm_head);
+        \draw [arrow] (shm_bod.south) -| (p4_head.north);
+        \draw [arrow] (shm_bod.south) -| (p5_head.north);
+        \draw [arrow] (p4_bod.south) |- (end);
+        \draw [arrow] (p5_bod.south) |- (end);
+
+    \end{tikzpicture}
+    }
+    \caption{Execution flow from start-up to the sector draining.}
+    \label{fig:flow}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\section{Implementation Details}
+
+\subsection{Shared data structures}
+All IPC types live in \texttt{Msg\_structs.h}.
+
+\begin{lstlisting}[language=C++, caption={Core shared data structures.}]
+typedef struct {
+    int    id;
+    double PositionX, PositionY, PositionZ;
+    double VelocityX, VelocityY, VelocityZ;
+} msg_plane_info;
+
+struct Message {                   // intra-process: radar <-> aircraft
+    bool           header;         // false = intra-process
+    MessageType    type;
+    int            planeID;
+    void*          data;           // legacy, never dereferenced
+    std::size_t    dataSize;
+    msg_plane_info payload;        // the reply travels BY VALUE
+};
+
+struct Message_inter_process {     // across address spaces
+    bool                  header;  // true
+    MessageType           type;
+    int                   planeID;
+    std::array<char, 256> data;    // inline payload, never a pointer
+    std::size_t           dataSize;
+};
+
+struct SharedMemory {
+    msg_plane_info      plane_data[100];
+    int                 count;
+    std::atomic<bool>   is_empty;
+    bool                start;
+    std::uint64_t       timestamp;
+    std::atomic<std::uint32_t> seq;   // seqlock: even == stable
+    std::uint64_t       scan_count;
+    int                 total_entered, total_exited;
+    std::atomic<bool>   simulation_over;
+};
+\end{lstlisting}
+
+The \texttt{payload} field deserves a note, because the supplied template did this differently and incorrectly. The template transported the position reply by placing a \emph{pointer} to the aircraft's local \texttt{msg\_plane\_info} into \texttt{Message::data}, and the radar dereferenced it. That record lives on the replying thread's stack and dies the moment \texttt{MsgReply} returns, so the radar read a destroyed stack frame; it appeared to work only because both threads were in the same process and the memory had not yet been reused. Carrying the record by value is correct within one process and remains correct across address spaces.
+
+\subsection{Aircraft: a periodic task and a transponder}
+\begin{lstlisting}[language=C++, caption={Periodic position-update task (\texttt{Aircraft.cpp}).}]
+while (running.load()) {
+    if (!timer.waitTimer()) break;          // released by a QNX pulse
+
+    timer.tick();
+    bool leaving = false;
+    {
+        std::lock_guard<std::mutex> lock(stateMutex);
+        posX += speedX;  posY += speedY;  posZ += speedZ;
+        leaving = outOfBounds();
+    }
+    const double elapsed = timer.tock();    // execution-time measurement
+    if (elapsed > worstUpdateMs) worstUpdateMs = elapsed;
+
+    if (leaving) {                          // handoff to the next TRACON
+        Message exitMsg = createExitAirspaceMessage(id);
+        int ack = 0;
+        MsgSend(Radar_id, &exitMsg, sizeof(exitMsg), &ack, sizeof(ack));
+        break;
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, caption={SSR transponder thread, served independently of the 1\,s period.}]
+while (running.load()) {
+    const int rcvid = atc_MsgReceiveTimeout(Plane_channel->chid,
+                                            buffer, sizeof(buffer), 250);
+    if (rcvid <= 0) continue;               // timeout or pulse
+
+    const bool isInterProcess = (buffer[0] & 0x01) != 0;
+    if (!isInterProcess) {
+        Message* in = reinterpret_cast<Message*>(buffer);
+        if (in->type == MessageType::REQUEST_POSITION) {
+            const msg_plane_info positionData = snapshot();
+            Message reply = createPositionUpdateMessage(id, positionData);
+            MsgReply(rcvid, 0, &reply, sizeof(reply));   // by value
+        }
+    } else {
+        // orders relayed by the Communication System: heading,
+        // altitude, position, augmented info, shutdown
+    }
+}
+\end{lstlisting}
+
+The \texttt{header} byte discriminates the two message layouts, so one channel per aircraft serves both the radar and the communication system. Every blocking receive is bounded, which is what lets a mode change retire the thread within one poll interval instead of leaving it parked forever.
+
+\subsection{Radar: sweep and publication}
+\begin{lstlisting}[language=C++, caption={Publishing a sweep under the seqlock (\texttt{Radar.cpp}).}]
+void Radar::writeToSharedMemory() {
+    std::lock_guard<std::mutex> lock(bufferSwitchMutex);
+    std::vector<msg_plane_info>& activeBuffer = getActiveBuffer();
+
+    int n = static_cast<int>(activeBuffer.size());
+    if (n > MAX_PLANES_IN_SHM) n = MAX_PLANES_IN_SHM;
+
+    sharedMemPtr->seq.fetch_add(1, std::memory_order_acq_rel);  // -> odd
+    sharedMemPtr->timestamp = tick_counter_ref;
+    sharedMemPtr->count     = n;
+    ++sharedMemPtr->scan_count;
+    if (n > 0) {
+        std::memcpy(sharedMemPtr->plane_data, activeBuffer.data(),
+                    n * sizeof(msg_plane_info));
+        sharedMemPtr->is_empty.store(false);
+    } else {
+        sharedMemPtr->is_empty.store(true);
+    }
+    sharedMemPtr->seq.fetch_add(1, std::memory_order_acq_rel);  // -> even
+}
+\end{lstlisting}
+
+Internally the sweep is assembled into an inactive buffer and the buffer index is swapped \emph{once}, after the sweep is complete. The template swapped inside the per-aircraft loop, which published a buffer that still had aircraft missing from it.
+
+One connection per aircraft is cached for the lifetime of the track. The template opened and closed a connection on every interrogation --- $N$ connection setups and teardowns every second --- which dominated the sweep's execution time.
+
+\subsection{Computer system: exact collision prediction}
+\label{sec:algorithm}
+The naive implementation samples the relative position at one-second steps and tests predicate~\eqref{eq:violation} at each one. That is both slow --- $O(H)$ work per pair, 180 evaluations at the default horizon --- and \textbf{wrong}: a fast-closing pair can enter and leave the violation region between two samples and never be reported.
+
+The implementation solves it exactly instead. Along one axis the gap is linear in time, $g(t) = p + v\,t$, so $|g(t)| < L$ is a linear inequality whose solution set is an interval:
+\begin{equation}
+    \mathcal{W}(p,v,L) =
+    \begin{cases}
+        (-\infty, +\infty) & v \approx 0,\ |p| < L\\
+        \varnothing        & v \approx 0,\ |p| \geq L\\
+        \left(\dfrac{-L-p}{v},\ \dfrac{L-p}{v}\right) \text{ (ordered)} & \text{otherwise}
+    \end{cases}
+\end{equation}
+
+Because the violation predicate is a conjunction of three such conditions, the times at which separation is lost are the \emph{intersection} of the three windows, clipped to $[0,n]$:
+\begin{equation}
+    [t_{\mathrm{lo}}, t_{\mathrm{hi}}] = [0, n] \cap \mathcal{W}(p_x,v_x,3000) \cap \mathcal{W}(p_y,v_y,3000) \cap \mathcal{W}(p_z,v_z,1000)
+\end{equation}
+
+If the intersection is non-empty, separation is lost at $t_{\mathrm{lo}}$; a window starting at or before $t=0$ means separation is already lost now.
+
+\begin{lstlisting}[language=C++, caption={Closed-form pairwise prediction (\texttt{ComputerSystem.cpp}).}]
+PairPrediction ComputerSystem::predictPair(const msg_plane_info& a,
+                                           const msg_plane_info& b) const {
+    PairPrediction r;
+    const double px = a.PositionX - b.PositionX;   // and py, pz
+    const double vx = a.VelocityX - b.VelocityX;   // and vy, vz
+
+    double lo = 0.0;
+    double hi = static_cast<double>(timeConstraintCollisionFreq.load());
+    double tlo, thi;
+
+    if (!axisWindow(px, vx, CONSTRAINT_X, tlo, thi)) return r;
+    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo > hi) return r;
+
+    if (!axisWindow(py, vy, CONSTRAINT_Y, tlo, thi)) return r;
+    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo > hi) return r;
+
+    if (!axisWindow(pz, vz, CONSTRAINT_Z, tlo, thi)) return r;
+    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo > hi) return r;
+
+    r.willViolate     = true;
+    r.timeToViolation = lo;
+    r.horizontalGap   = std::max(std::fabs(px + vx*lo), std::fabs(py + vy*lo));
+    r.verticalGap     = std::fabs(pz + vz*lo);
+    return r;
+}
+\end{lstlisting}
+
+The result is exact, costs $O(1)$ per pair regardless of the horizon, and reports \emph{when} the violation begins and the gaps at that instant. Alarms are graded so the display can rank them: already violating, within 60\,s, or within the look-ahead window.
+
+\subsection{Worked example}
+Taking pair A from the demonstration scenario, with aircraft 1 at $(50000, 50000, 30000)$ moving at $(200,0,0)$ and aircraft 2 at $(62000, 50000, 30500)$ moving at $(-200,0,0)$: the relative state is $p=(-12000,0,-500)$, $v=(400,0,0)$. The $x$ window is $(22.5, 37.5)$; $y$ and $z$ are inside their minima for all $t$. The intersection gives a violation beginning at \textbf{$t = 22.5$\,s} and ending at $37.5$\,s, which is exactly what the display shows at run time.
+
+Pair B is the control case: aircraft 3 and 4 cross tracks exactly in plan view but sit $14{,}000$ units apart vertically. A detector that tested the axes independently, or ignored altitude, would raise a false alarm; the correct conjunction stays silent, and the automated tests assert that it does.
+
+\subsection{Operator console and communication system}
+The console parses a line-based command language and writes every request to \texttt{operator\_\bk commands.log} \emph{before} transmitting it, so an order is on record even if the aircraft has already left the sector.
+
+\begin{verbatim}
+n <seconds>                 change the collision look-ahead at run time
+info <id>                   augmented information for one aircraft
+clear                       clear the augmented-information panel
+speed <id> <vx> <vy> <vz>   order a new velocity vector
+alt   <id> <z>              order a new altitude
+pos   <id> <x> <y> <z>      order a new position
+help / quit
+\end{verbatim}
+
+A component given as \texttt{-} is left unchanged, so one axis can be retuned without disturbing the others. Orders are not sent to aircraft directly: they go to the computer system, which relays them through the communication system, matching the data path in the project description.
+
+\texttt{send(R,m)} enqueues the order and returns; a worker thread performs the \texttt{MsgSend}. That decoupling is deliberate --- delivering an order to an aircraft that has just left the sector requires a \texttt{name\_open} that must fail first, and charging that failure to the collision predictor's execution time could push a safety-critical task past its deadline.
+
+\subsection{Display}
+The display composes a complete frame in memory and emits it with one \texttt{write}, repositioning the cursor rather than clearing the screen. One atomic write per frame is what keeps the picture from tearing and the terminal from flickering. Each frame carries a plan view ($x$ across, $y$ up) with track history and predicted conflict points, a vertical profile ($x$ across, $z$ up) so altitude conflicts are visible, a flight list sorted worst-conflict-first, and an event and alarm feed. Colour encodes separation state only: cyan nominal, yellow advisory, orange within 60\,s, red separation lost, green newly handed off.
+
+% -----------------------------------------------------------------------------
+\section{Input File Format}
+
+Each line of the flight plan has eight whitespace-separated fields, as specified in the project description. Blank lines and \texttt{\#} comments are ignored.
+
+\begin{center}
+\texttt{<Time> <ID> <X> <Y> <Z> <SpeedX> <SpeedY> <SpeedZ>}
+\end{center}
+
+\begin{lstlisting}[caption={Extract from \texttt{input/planes\_collision.txt}.}]
+# -- Pair A: head-on at the same flight level ----------------------
+0    1    50000   50000   30000   200     0       0
+0    2    62000   50000   30500   -200    0       0
+# -- Pair B: crossing tracks, 14 000 units apart vertically --------
+0    3    20000   10000   20000   150     200     0
+0    4    20000   90000   34000   150     -200    0
+\end{lstlisting}
+
+The parser validates every line and reports and skips malformed entries, duplicate aircraft IDs, stationary aircraft and entry points outside the sector, rather than letting bad data corrupt a run silently. Duplicate IDs matter in particular: two aircraft sharing an ID would share an SSR channel name, and the radar could never tell them apart.
+
+% -----------------------------------------------------------------------------
+\section{Experimental Results}
+\label{sec:results}
+
+\subsection{Method}
+Every periodic task brackets its body with \texttt{ATCTimer::tick()} and \texttt{ATCTimer::tock()}, which read \texttt{ClockCycles()} and divide by \texttt{SYSPAGE\_ENTRY(qtime)->cycles\_per\_sec}. Each process prints best, average and worst case on exit, along with the number of periods it missed. The task set is load-sensitive in the three ways the project description names: the number of aircraft, the congestion of the sector (every predicted conflict costs an alarm message), and the amount of I/O.
+
+\subsection{Measured execution times}
+
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Scenario} & \textbf{Aircraft} & \textbf{Radar sweep} & \textbf{Collision check} & \textbf{Aircraft upd.} & \textbf{Alarms} & \textbf{Missed} \\
+ & & best/avg/worst (ms) & best/avg/worst (ms) & worst (ms) & & deadlines \\
+\midrule
+Low       & 3  & 0.068 / 0.273 / 1.009  & 0.0004 / 0.003 / 0.015 & 0.0007 & 0   & \textbf{0} \\
+Medium    & 12 & 0.199 / 1.000 / 4.500  & 0.044 / 0.157 / 0.276  & 0.017  & 22  & \textbf{0} \\
+High      & 28 & 0.167 / 1.907 / 17.285 & 0.050 / 0.149 / 0.337  & 0.013  & 93  & \textbf{0} \\
+Overload  & 72 & 0.252 / 2.769 / 17.107 & 0.022 / 0.170 / 0.375  & 0.024  & 284 & \textbf{0} \\
+Collision & 8  & 0.105 / 0.525 / 1.533  & 0.064 / 0.125 / 0.398  & 0.0008 & 74  & \textbf{0} \\
+Console   & 8  & 0.114 / 0.484 / 1.072  & 0.037 / 0.110 / 0.323  & 0.0005 & 55  & \textbf{0} \\
+\bottomrule
+\end{tabular}
+}
+\caption{Execution times across six load conditions. Display frame composition measured 0.157\,ms best and under 2\,ms worst in every scenario, with no missed frames.}
+\label{tab:results}
+\end{table}
+
+\subsection{What the numbers show}
+
+\textbf{The sweep scales with traffic; the collision check does not, visibly.} The sweep performs one interrogation round trip per tracked aircraft, so its average grows roughly linearly: 0.27\,ms at 3 aircraft, 1.0 at 12, 1.9 at 28, 2.8 at 72. The collision check is $O(N^2)$ in aircraft count --- 2556 pairs at 72 aircraft --- yet its worst case stays at 0.375\,ms, because the per-pair test is the $O(1)$ interval intersection of Section~\ref{sec:algorithm} rather than a loop over the look-ahead window. Had the prediction sampled at one-second steps, the same test would have cost roughly $180\times$ as much, about 67\,ms, and the margin would have started to matter.
+
+\textbf{The worst case is a cold-start artefact.} The 17\,ms sweep at high load occurs on the \emph{first} sweep after a burst of arrivals, when the radar must open a connection to each new aircraft. Caching one connection per track removed that cost from every subsequent sweep: the average at 72 aircraft is 2.8\,ms, a factor of six below the worst case.
+
+\textbf{No deadline was missed, including at 2.4$\times$ the nominal load.} The overload scenario is overloaded in aircraft count and alarm traffic, not in processor demand; Section~\ref{sec:rma} identifies where the real limits lie.
+
+\subsection{Functional scenarios}
+Pair A loses separation at $t=22.5$\,s exactly as predicted and is flagged in red across the plan view, the flight list and the vertical profile. Pair B, whose tracks cross horizontally but which are $14{,}000$ units apart vertically, is correctly never alarmed. Pair C converges horizontally from $t=34$\,s but remains $4000$ units apart vertically closing at 60\,units/s, so separation is not lost until $t=50$\,s --- which the system reports, 16 seconds later than a horizontal-only check would have.
+
+With the collision scenario running, the operator entered \texttt{n 60}, \texttt{info 1}, \texttt{speed 2 - - 40} and \texttt{alt 1 33000}. The look-ahead changed at run time, the augmented-information panel populated, the orders reached the aircraft and were applied, and every command appeared in \texttt{operator\_commands.log}. The airspace history file received a full snapshot at $t=30$\,s and again at $t=60$\,s.
+
+% -----------------------------------------------------------------------------
+\section{Rate-Monotonic Feasibility}
+\label{sec:rma}
+
+\subsection{Task set and priorities}
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Task} & \textbf{$T_i$ (ms)} & \textbf{$C_i$ (ms)} & \textbf{QNX priority} \\
+\midrule
+Operator console poll      & 500   & 0.120  & 22 \\
+Collision prediction       & 1000  & 0.337  & 20 \\
+Radar sweep                & 1000  & 17.285 & 18 \\
+Aircraft position update ($\times N$) & 1000  & 0.013  & 16 \\
+Display plan view          & 5000  & 1.900  & 12 \\
+Airspace history log       & 30000 & 1.400  & 10 \\
+\bottomrule
+\end{tabular}
+\caption{Task set with worst-case execution times measured under high load.}
+\end{table}
+
+The radar figure is deliberately pessimistic: 17.285\,ms is the cold-start sweep, against a steady-state average of 1.907\,ms. Using the worst observed value is the right choice for a feasibility argument.
+
+\subsection{Sufficient test}
+For the high-load task set (28 aircraft, 33 tasks):
+\begin{equation}
+    U = 0.0187\ (1.87\,\%) \qquad\leq\qquad n\left(2^{1/n}-1\right) = 0.7005\ (70.05\,\%)
+\end{equation}
+The test passes with more than an order of magnitude of margin.
+
+\subsection{Exact response-time analysis}
+Because the utilisation bound is only sufficient, the exact recurrence is also solved by fixed-point iteration from $R_i = C_i$:
+\begin{equation}
+    R_i = C_i + \sum_{j \in hp(i)} \left\lceil \frac{R_i}{T_j} \right\rceil C_j
+\end{equation}
+This is necessary \emph{and} sufficient for preemptive fixed-priority scheduling of independent periodic tasks with $D_i = T_i$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lrrrc@{}}
+\toprule
+\textbf{Task} & \textbf{$T_i$ (ms)} & \textbf{$C_i$ (ms)} & \textbf{$R_i$ (ms)} & \textbf{Result} \\
+\midrule
+Operator console poll        & 500   & 0.120  & 0.120  & OK \\
+Collision prediction         & 1000  & 0.337  & 0.457  & OK \\
+Radar sweep                  & 1000  & 17.285 & 17.742 & OK \\
+Aircraft $1 \ldots 28$       & 1000  & 0.013  & 17.755--18.106 & OK \\
+Display plan view            & 5000  & 1.900  & 20.006 & OK \\
+Airspace history log         & 30000 & 1.400  & 21.406 & OK \\
+\bottomrule
+\end{tabular}
+\caption{Worst-case response times. Every task meets its deadline.}
+\end{table}
+
+\subsection{Alarm latency}
+The property that matters to safety is how quickly a predicted loss of separation reaches the controller:
+\begin{equation}
+    R_{\mathrm{sweep}} + R_{\mathrm{predict}} = 17.742 + 0.457 = 18.199\ \mathrm{ms}
+\end{equation}
+against a one-second surveillance period --- a margin of 981.8\,ms, and four orders of magnitude inside the three-minute requirement.
+
+\subsection{Where the real limit is}
+Because utilisation is 1.87\,\%, processor time is not the binding constraint. The first limits reached, in order, are the 100-record shared-memory segment, the thread count (two per aircraft), and the $O(N^2)$ growth of alarm traffic in a congested sector, since each message carries at most eight conflict pairs. Pushing past the design point is a question of sizing the segment and batching alarms, not of finding processor headroom.
+
+An honest caveat: this analysis assumes independent tasks, and the aircraft tasks and the radar sweep are not fully independent --- the sweep blocks on a reply from each transponder. That coupling is why the transponder runs at the same priority as its aircraft, and why the sweep time is \emph{measured} rather than derived: the measurement captures the blocking. A fully rigorous treatment would add a blocking term $B_i$ to the recurrence; with 981\,ms of margin the conclusion does not change.
+
+% -----------------------------------------------------------------------------
+\section{Challenges and Defects Corrected}
+
+Completing the supplied template required correcting a number of real defects. Each is documented at the site of the fix; the most instructive are collected here.
+
+\subsection{A dangling pointer in the position reply}
+The template put a pointer to the aircraft's local \texttt{msg\_plane\_info} into the reply and the radar dereferenced it. The pointee dies when \texttt{MsgReply} returns, so the radar read a destroyed stack frame --- and the pointer would be meaningless across address spaces in any case. It appeared to work only because the memory had not yet been reused. The record now travels by value.
+
+\subsection{A constructor race on the radar channel}
+The constructor started the thread that assigns \texttt{Radar\_channel = name\_attach(...)} and only then executed \texttt{Radar\_channel = NULL} in its body, overwriting a handle that had already been obtained. Shutdown then saw \texttt{NULL} and skipped \texttt{name\_detach}, leaking the registered name. The member is now initialised before any thread exists.
+
+\subsection{Publishing a half-assembled sweep}
+The double-buffer index was swapped inside the per-aircraft loop, so the buffer became visible to readers after the \emph{first} aircraft had been polled. The swap now happens once, after the sweep is complete.
+
+\subsection{Interrogations served from the 1\,Hz loop}
+Discussed in Section~\ref{sec:twothreads}: unusable beyond one aircraft. The transponder is now its own thread.
+
+\subsection{A connection opened and closed per interrogation}
+$N$ connection setups and teardowns every second dominated the sweep's execution time. Connections are now cached for the lifetime of the track.
+
+\subsection{A heading command that gated every axis on \texttt{Vx}}
+The template wrote \texttt{if (Vx > 0)} before each of the three velocity assignments, so a westbound aircraft could never be commanded at all. Each axis is now tested independently against an explicit ``leave unchanged'' sentinel.
+
+\subsection{Monitoring that stopped on a momentarily empty sector}
+The monitor loop exited as soon as the sector was empty, which ended monitoring during any gap between arrivals. Termination is now driven by an explicit flag the surveillance process sets once every aircraft thread has been joined.
+
+\subsection{Leaks and an \texttt{exit(1)} that skipped cleanup}
+\texttt{ATCTimer}'s destructor was empty, leaking a timer, a connection and a channel per aircraft. A failed \texttt{pthread\_join} called \texttt{exit(1)}, skipping every destructor and leaving the shared-memory object and the registered channel names behind on the target, where they collided with the next run. Both are fixed.
+
+\subsection{A defect of my own: tearing down a channel in use}
+The first version of the host compatibility layer deleted a channel object inside \texttt{Channel\bk Destroy} while another thread was blocked in \texttt{poll()} on its descriptors. Shutdown hung: the receiver went on polling file descriptor numbers the kernel had already recycled. Channels are now reference-counted with a \texttt{destroyed} flag the receiver re-checks. The same class of bug existed in the radar's shutdown path, and the rule adopted throughout is that \textbf{a channel is released by the thread that receives on it, never by a second thread}.
+
+\subsection{Two requirements that were passing vacuously}
+The verification suite caught two cases of my own work being untested rather than correct. The 30-second history logger was never exercised, because every test scenario ran for less than one history period, so the log file only ever contained its header. And the first version of the QNX signature check could not fail. Both were fixed by making the check capable of failing and then confirming that it does --- a requirement that cannot fail is not tested.
+
+% -----------------------------------------------------------------------------
+\section{Verification}
+
+\texttt{scripts/run\_tests.sh} runs seven scenarios and asserts on the outcome of each rather than printing output for a human to inspect, exiting non-zero on any failure.
+
+\begin{verbatim}
+passed: 63   failed: 0
+\end{verbatim}
+
+Per scenario the checks cover shared-memory creation, radar channel registration, aircraft handoff into the sector, the computer system attaching to shared memory, the display rendering a plan view and observing live traffic, and the absence of crashes. Three further checks target the collision logic specifically: that pair A's separation loss is detected, that pair B is correctly \emph{not} alarmed, and that pair C is predicted ahead of time. The console scenario pipes a command script in and verifies the whole round trip. The history scenario runs long enough for the 30-second logger to fire twice. Two final checks confirm that the QNX call sites still match the real Neutrino signatures and that the task set remains feasible under rate monotonic.
+
+% -----------------------------------------------------------------------------
+\section{Limitations}
+
+Aircraft fly straight lines, which matches the project description but means real prediction --- with turn rate and climb profile --- would make the per-axis gap non-linear and the interval intersection inexact. The natural extension is to keep the closed-form solution as a fast conservative filter and refine numerically only the pairs it flags.
+
+Separation is tested as $\max(|\Delta x|, |\Delta y|) < 3000$, a square, where real separation is a radius; a cylinder would alarm on slightly fewer pairs and is a one-line change. Shared memory holds 100 aircraft. The sector has a single radar, where a real centre fuses several with disagreeing tracks. And the system detects and annunciates but does not propose the avoiding manoeuvre, though the operator console has every primitive needed to issue one.
+
+% -----------------------------------------------------------------------------
+\section{Contributions}
+
+This project was carried out individually, so the division of work is across the system rather than across people. The aircraft and surveillance layer, the computer system, the operator console and communication system, the display, and the real-time analysis and verification tooling were each designed, implemented, debugged and tested by me.
+
+Two things are worth recording that a list of finished components would hide. A substantial share of the effort went into finding and correcting defects in the supplied template rather than into writing new code, two of which were genuine memory-safety bugs that happened to appear to work. And the verification suite caught two cases of my own work passing vacuously, both fixed by making the check capable of failing and confirming that it does.
+
+% -----------------------------------------------------------------------------
+\section{Conclusion}
+
+The system implements every function required of the simplified en-route ATC: it displays a plan view of the sector, checks separation at $\textit{current\_time} + n$ with $n$ adjustable at run time, alarms on violations that exist now or will exist within the look-ahead window, writes the airspace to a history file every 30 seconds, and logs every operator request. It is built from periodic tasks with rate-monotonic priorities, uses QNX message passing between aircraft and radar and between the computer system and the display, and shares the radar picture through a seqlock-guarded shared-memory segment.
+
+The measurements are the part worth keeping. Across six scenarios from 3 to 72 aircraft, with the sector deliberately congested, no task missed a deadline, and the measured worst-case response of the safety-critical chain is 18.2\,ms against a 1000\,ms budget. The decision that bought most of that margin was not a scheduling choice but an algorithmic one --- solving the separation predicate in closed form instead of sampling a 180-second window second by second. The second was architectural: giving each aircraft a dedicated transponder thread, so that radar sweep time is independent of how much traffic is in the sector.
+
+\end{document}

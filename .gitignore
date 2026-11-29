@@ -32,3 +32,10 @@ __pycache__/
 # submission package: derived output, rebuilt by scripts/make_submission.sh
 # (kept out of git so a stale PDF can never ship in place of the real report)
 submission/
+
+# LaTeX build artefacts (report.pdf is rebuilt by make -C report-latex)
+report-latex/*.aux
+report-latex/*.log
+report-latex/*.out
+report-latex/*.toc
+report-latex/report.pdf

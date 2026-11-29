@@ -1,0 +1,699 @@
+\documentclass[12pt, a4paper]{article}
+
+% -----------------------------------------------------------------------------
+% PACKAGES
+% -----------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{shapes, arrows.meta, positioning, fit, backgrounds, shadows, calc}
+
+% -----------------------------------------------------------------------------
+% CONFIGURATION
+% -----------------------------------------------------------------------------
+\geometry{top=1in, bottom=1in, left=1in, right=1in}
+\setlength{\parskip}{0.8em}
+\setlength{\parindent}{0pt}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={COEN 320 ATC Project Report},
+    pdfauthor={Robayth Dhrubo}
+}
+
+% Code Style
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single
+}
+\lstset{style=mystyle}
+
+% -----------------------------------------------------------------------------
+% TIKZ DIAGRAM STYLES
+% -----------------------------------------------------------------------------
+% Green Nodes (Modules)
+\tikzstyle{module} = [rectangle, minimum width=4cm, minimum height=0.8cm, text centered, draw=green!40!black, fill=green!60!black, text=white, font=\bfseries]
+\tikzstyle{module_body} = [rectangle, minimum width=4cm, minimum height=2cm, text width=3.8cm, align=left, draw=black, fill=white, text=black, font=\footnotesize, anchor=north]
+
+% Red Node (Shared Memory)
+\tikzstyle{shm_header} = [rectangle, minimum width=4cm, minimum height=0.8cm, text centered, draw=red!40!black, fill=red!60!black, text=white, font=\bfseries]
+\tikzstyle{shm_body} = [rectangle, minimum width=4cm, minimum height=2.5cm, text width=3.8cm, align=left, draw=black, fill=white, text=black, font=\footnotesize, anchor=north]
+
+% Blue Nodes (Flowchart)
+\tikzstyle{blue_proc} = [rectangle, minimum width=4cm, minimum height=0.8cm, text centered, draw=blue!40!black, fill=blue!20, text=black, font=\bfseries]
+\tikzstyle{blue_body} = [rectangle, minimum width=4cm, minimum height=1.5cm, text width=3.8cm, align=left, draw=blue!40!black, fill=white, text=black, font=\footnotesize, anchor=north]
+
+% Start/End
+\tikzstyle{terminator} = [ellipse, minimum width=3cm, minimum height=1cm, text centered, draw=orange!80!black, fill=orange!20]
+
+\tikzstyle{arrow} = [thick,->,>=Stealth]
+
+% =============================================================================
+% DOCUMENT
+% =============================================================================
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% TITLE PAGE
+% -----------------------------------------------------------------------------
+\begin{titlepage}
+\begin{center}
+
+\textbf{\LARGE Concordia University}\\[0.5cm]
+\textbf{\Large Gina Cody School of Engineering and Computer Science}\\[0.3cm]
+\textbf{\Large COEN 320: Introduction to Real-Time Systems}\\[1.5cm]
+
+\hrule
+\vspace{0.5cm}
+{\LARGE \textbf{Lab Report -- Experiments 4 and 5}}\\[0.3cm]
+{\LARGE \textbf{Air Traffic Monitoring and Control (ATC)}}\\[0.3cm]
+{\large \textit{A Real-Time Simulation on QNX Neutrino RTOS}}
+\vspace{0.5cm}
+\hrule
+
+\vspace{2cm}
+
+\begin{flushleft}
+\textbf{Submitted by:}\\
+Robayth Dhrubo\\
+Student ID: 40123503\\[1cm]
+
+\textbf{Lab partner:}\\
+N/A\\[1cm]
+
+\textbf{Professor:}\\
+Ahmed Bali\\[1cm]
+
+\textbf{Lecture Section:}\\
+SECT PJ-X\\[1cm]
+
+\textbf{Submission Date:}\\
+April 16, 2026\\[2cm]
+
+\textbf{\emph{I certify that this submission is my original work and meets the Faculty's Expectations of Originality.}}
+\end{flushleft}
+
+\vfill
+
+\end{center}
+\end{titlepage}
+
+\newpage
+
+% -----------------------------------------------------------------------------
+% ABSTRACT
+% -----------------------------------------------------------------------------
+\begin{abstract}
+This project presents the comprehensive design, implementation, and analysis of a simplified real-time Air Traffic Control (ATC) system developed on the QNX Neutrino Real-Time Operating System (RTOS). The primary objective is to simulate the dynamic movement, monitoring, and collision avoidance of multiple aircraft within a defined 3D airspace of $100{,}000 \times 100{,}000 \times 25{,}000$ ft.
+
+The system integrates six concurrent, loosely-coupled modules: \textbf{Aircraft Manager}, \textbf{Radar}, \textbf{Computer System}, \textbf{Communication System}, \textbf{Data Display}, and \textbf{Operator Console}. These processes interact via POSIX shared memory (\texttt{/ATC\_Group\_radar\_shm}) and QNX synchronous message passing (\texttt{MsgSend}/\texttt{MsgReceive}/\texttt{MsgReply}), synchronized using \texttt{std::mutex}, atomic variables, and periodic timers based on QNX pulses.
+
+This report details the architectural decisions, including a double-buffered shared-memory scheme to prevent data tearing, an $O(N^2)$ predictive collision-detection algorithm that projects aircraft trajectories over a configurable look-ahead window, and the Rate Monotonic Scheduling (RMS) considerations underlying the task periods. Experimental results under varying load conditions (Low, Medium, High) demonstrate that the system meets strict 1-second timing deadlines and successfully flags safety violations in real time.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% -----------------------------------------------------------------------------
+% 1. INTRODUCTION
+% -----------------------------------------------------------------------------
+\section{Introduction}
+
+\subsection{Project Overview}
+Air Traffic Control (ATC) systems are a quintessential example of safety-critical, hard real-time systems. They must continuously process sensor data, track moving targets, and detect potential conflicts with deterministic latency. A failure to update a position or detect a collision within a specific deadline can lead to catastrophic outcomes.
+
+In this project for COEN 320, we simulated an en-route ATC sector. The goal was not only to model the physics of flight but also to engineer the underlying software architecture that guarantees data consistency and timely execution on a single-processor RTOS environment.
+
+\subsection{Objectives}
+The core objectives of this implementation were:
+\begin{enumerate}
+    \item \textbf{Concurrency Modeling:} Treat each aircraft as an independent, periodic task with its own state and behavior.
+    \item \textbf{IPC Implementation:} Demonstrate efficient data exchange using shared memory for high-volume state data and QNX message passing for sporadic control events.
+    \item \textbf{Synchronization:} Solve the classic readers--writers problem, where the Radar writes to the airspace map while the Display and Computer System read from it.
+    \item \textbf{Safety Analysis:} Implement a computational module that checks for separation violations in 3D space, both at the current instant and over a configurable future horizon.
+    \item \textbf{Operator Interaction:} Provide a console-based interface to modify aircraft parameters (e.g., heading) at run time.
+\end{enumerate}
+
+\subsection{Scope}
+The simulation covers a 3D airspace of $100{,}000$ ft (X) by $100{,}000$ ft (Y) by $25{,}000$ ft (Z), with the floor set at $15{,}000$ ft above sea level. The system supports dynamic loading of aircraft scenarios (Low, Medium, High density) through an input file (\texttt{planes.txt}). It provides a text-based ``plan view'' visualization of the airspace, a command-line interface for operator intervention, and an IPC-driven collision alert mechanism.
+
+% -----------------------------------------------------------------------------
+% 2. THEORETICAL BACKGROUND
+% -----------------------------------------------------------------------------
+\section{Theoretical Background}
+
+\subsection{Real-Time Constraints and Rate Monotonic Scheduling}
+The ATC system is a hard real-time system. Tasks such as aircraft position updates and collision checks must complete within their assigned periods $T_i$. We utilize Rate Monotonic Scheduling (RMS) principles, assigning higher priorities to tasks with shorter periods.
+
+The Liu \& Layland sufficient schedulability bound for $n$ independent periodic tasks is:
+\begin{equation}
+    U = \sum_{i=1}^{n} \frac{C_i}{T_i} \leq n\left(2^{1/n} - 1\right)
+\end{equation}
+where $C_i$ is the worst-case execution time and $T_i$ is the period. In our design:
+\begin{itemize}
+    \item \textbf{Aircraft task:} Period $T = 1$\,s. Computation is minimal (three scalar updates plus a message reply).
+    \item \textbf{Radar polling task:} Period $T = 1$\,s. Computation scales linearly with the number of planes in the airspace.
+    \item \textbf{Collision-detection task:} Period $T = 1$\,s. Computation is $O(N^2 \cdot H)$, where $H$ is the look-ahead horizon (default 180\,s).
+    \item \textbf{Display refresh task:} Period $T = 5$\,s. Computation is $O(N)$ formatting work.
+\end{itemize}
+Given the tested aircraft counts ($N \leq 20$), the system remains well within schedulability limits.
+
+\subsection{Inter-Process Communication (IPC)}
+We employ two distinct IPC mechanisms available in QNX:
+\begin{itemize}
+    \item \textbf{Synchronous message passing:} \texttt{MsgSend}/\texttt{MsgReceive}/\texttt{MsgReply}. This is used for state-changing control events (aircraft entering/leaving the airspace, radar polling an aircraft for its position, the Communication System pushing a new heading to an aircraft, and the Computer System sending a collision alert to the Display). The sender blocks until the receiver replies, giving us acknowledgment-based semantics and eliminating the need for explicit confirmation messages.
+    \item \textbf{Shared memory:} \texttt{shm\_open}/\texttt{ftruncate}/\texttt{mmap}. The Radar publishes the complete airspace snapshot to a single named shared-memory object. The Computer System and Display mount this object read-only. This prevents the ``message explosion'' problem that would arise if the Radar had to unicast each plane's position to every subscriber on every tick.
+\end{itemize}
+
+\subsection{The Readers--Writers Problem}
+The shared-memory snapshot is a classic single-writer, multi-reader resource. A na\"ive implementation risks data tearing: a reader could observe a half-written buffer if it unmaps mid-write. We address this using two complementary techniques, described in Section~\ref{sec:radar_dbuf}: double buffering with an atomic index swap, and an \texttt{std::atomic<bool>} empty flag that consumers poll.
+
+% -----------------------------------------------------------------------------
+% 3. SYSTEM ARCHITECTURE
+% -----------------------------------------------------------------------------
+\section{System Architecture}
+
+The system architecture is centralized around a shared-memory block that acts as the authoritative snapshot of the airspace. This design decouples the \textit{producers} of data (Aircraft, Radar) from the \textit{consumers} (Display, Computer System), and is complemented by targeted message-passing links for control events.
+
+\subsection{Module Responsibilities}
+\begin{itemize}
+    \item \textbf{Aircraft Manager (\texttt{AirTrafficControl}):} Parses \texttt{planes.txt}, instantiates one \texttt{Aircraft} object per line, and spawns a dedicated POSIX thread for each.
+    \item \textbf{Aircraft thread:} Waits until its scheduled arrival time, announces itself to the Radar via \texttt{ENTER\_AIRSPACE}, attaches a QNX name (\texttt{ATC\_Group\_Plane\_<id>}) to accept polling requests, and integrates its position every second.
+    \item \textbf{Radar:} Attaches the name \texttt{ATC\_Group\_Radar}; maintains the set of airborne aircraft; polls each aircraft once per second; writes a consistent snapshot into the shared memory \texttt{/ATC\_Group\_radar\_shm}.
+    \item \textbf{Computer System:} Reads the shared-memory snapshot; runs predictive collision detection; forwards collision pairs to the Display via message passing on the name \texttt{display}.
+    \item \textbf{Operator Console:} Reads operator input (e.g., \texttt{heading <id> <vx> <vy> <vz>}) and invokes the Communication System.
+    \item \textbf{Communication System:} Opens a connection to the target aircraft by name and sends a \texttt{REQUEST\_CHANGE\_OF\_HEADING} message.
+    \item \textbf{Display:} Prints a periodic plan view of the airspace (every 5\,s) and serves as the IPC endpoint for collision alerts.
+\end{itemize}
+
+\subsection{Shared Memory Architecture Diagram}
+Figure~\ref{fig:arch} illustrates the overall architecture. The central shared memory block acts as the data hub, with peripheral modules interacting via read/write operations and message-passing links.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tikzpicture}[node distance=2cm]
+
+        % Central Shared Memory
+        \node (shm_head) [shm_header] {SHARED MEMORY};
+        \node (shm_bod) [shm_body, below=0cm of shm_head] {
+            \texttt{/ATC\_Group\_radar\_shm}\\
+            \texttt{plane\_data[100]}\\
+            \texttt{count}, \texttt{timestamp}\\
+            \texttt{atomic<bool> is\_empty}
+        };
+
+        % Aircraft Manager (top)
+        \node (am_bod) [module_body, above=2.5cm of shm_head] {
+            Parses \texttt{planes.txt}\\
+            Spawns Aircraft threads\\
+            Joins threads on shutdown
+        };
+        \node (am_head) [module, above=0cm of am_bod] {Aircraft Manager};
+
+        % Communication System (top-left)
+        \node (comm_bod) [module_body, left=3cm of am_bod] {
+            Opens \texttt{ATC\_Group\_Plane\_<id>}\\
+            Sends heading commands\\
+            via \texttt{MsgSend}
+        };
+        \node (comm_head) [module, above=0cm of comm_bod] {Communication System};
+
+        % Computer System (top-right)
+        \node (comp_bod) [module_body, right=3cm of am_bod] {
+            Reads shared memory\\
+            $O(N^2)$ collision check\\
+            Sends alerts to Display
+        };
+        \node (comp_head) [module, above=0cm of comp_bod] {Computer System};
+
+        % Operator Console (bottom-left)
+        \node (op_head) [module, below left=2cm and 0cm of shm_bod] {Operator Console};
+        \node (op_bod) [module_body, below=0cm of op_head] {
+            Reads \texttt{stdin}\\
+            Invokes Comms System\\
+            to relay commands
+        };
+
+        % Data Display (bottom-center)
+        \node (disp_head) [module, below=2cm of shm_bod] {Data Display};
+        \node (disp_bod) [module_body, below=0cm of disp_head] {
+            Reads shared memory\\
+            Prints plan view (5\,s)\\
+            Listens for alerts (\texttt{display})
+        };
+
+        % Radar (bottom-right)
+        \node (radar_head) [module, below right=2cm and 0cm of shm_bod] {Radar};
+        \node (radar_bod) [module_body, below=0cm of radar_head] {
+            Polls aircraft (1\,s)\\
+            Double-buffered write\\
+            to shared memory
+        };
+
+        % Arrows
+        \draw [arrow] (am_bod.south) -- node[fill=white, font=\small] {spawns} (shm_head.north);
+        \draw [arrow] (comm_bod.east) -- node[fill=white, font=\small] {cmd} (am_head.west);
+        \draw [arrow] (comp_bod.south) -- node[fill=white, font=\small] {read} (shm_bod.north east);
+        \draw [arrow] (op_bod.east) -- node[fill=white, font=\small] {cmd} (comm_bod.south);
+        \draw [arrow] (shm_bod.south) -- node[fill=white, font=\small] {read} (disp_head.north);
+        \draw [arrow] (radar_head.west) -- node[fill=white, font=\small] {write} (shm_bod.south east);
+        \draw [arrow] (comp_bod.south west) -- node[fill=white, font=\small, pos=0.4] {alert} (disp_head.east);
+
+    \end{tikzpicture}
+    }
+    \caption{Shared-memory-centric architecture of the ATC system.}
+    \label{fig:arch}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+% 4. DATA FLOW & LOGIC
+% -----------------------------------------------------------------------------
+\section{Data Flow and Execution Logic}
+
+The system operates in a continuous loop. Figure~\ref{fig:flow} shows the initialization sequence, the concurrent execution paths, and the two distinct interaction points with shared memory.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.85\textwidth}{!}{
+    \begin{tikzpicture}[node distance=1.2cm]
+
+        \node (start) [terminator] {START};
+
+        \node (am_head) [blue_proc, below=0.8cm of start] {Aircraft Manager};
+        \node (am_bod)  [blue_body, below=0cm of am_head] {
+            Create shared memory\\
+            Initialize SharedMemory\\
+            Parse \texttt{planes.txt}\\
+            Spawn aircraft threads
+        };
+
+        \node (shm1_head) [shm_header, below=0.8cm of am_bod] {SHARED MEMORY};
+        \node (shm1_bod)  [shm_body,  below=0cm of shm1_head] {
+            \texttt{plane\_data[100]}\\
+            \texttt{count}, \texttt{timestamp}\\
+            \texttt{atomic<bool> is\_empty}
+        };
+
+        \node (comm_head) [blue_proc, below=1.2cm of shm1_bod] {Communication System};
+        \node (comm_bod)  [blue_body, below=0cm of comm_head] {
+            Receives operator cmds\\
+            Forwards to aircraft\\
+            via message passing
+        };
+
+        \node (comp_head) [blue_proc, left=0.8cm of comm_head] {Computer System};
+        \node (comp_bod)  [blue_body, below=0cm of comp_head] {
+            Reads snapshot (1\,s)\\
+            Predictive collision\\
+            check; alert Display
+        };
+
+        \node (op_head) [blue_proc, right=0.8cm of comm_head] {Operator Console};
+        \node (op_bod)  [blue_body, below=0cm of op_head] {
+            Reads \texttt{stdin}\\
+            Parses \texttt{heading} cmd\\
+            Calls Comms System
+        };
+
+        \node (shm2_head) [shm_header, below=1.2cm of comm_bod] {SHARED MEMORY};
+        \node (shm2_bod)  [shm_body,  below=0cm of shm2_head] {
+            Updated by Radar poll\\
+            Double-buffered write\\
+            Atomic index swap
+        };
+
+        \node (rad_head) [blue_proc, below left=1.2cm and 0.2cm of shm2_bod] {Radar};
+        \node (rad_bod)  [blue_body, below=0cm of rad_head] {
+            Polls aircraft (1\,s)\\
+            Writes to inactive buffer\\
+            Swaps atomically
+        };
+
+        \node (disp_head) [blue_proc, below right=1.2cm and 0.2cm of shm2_bod] {Data Display};
+        \node (disp_bod)  [blue_body, below=0cm of disp_head] {
+            Reads snapshot (5\,s)\\
+            Prints plan view\\
+            Listens for alerts
+        };
+
+        \node (end) [terminator, below=6cm of shm2_bod] {END};
+
+        % Arrows
+        \draw [arrow] (start) -- (am_head);
+        \draw [arrow] (am_bod) -- (shm1_head);
+
+        \draw [arrow] (shm1_bod.south) -- (comm_head.north);
+        \draw [arrow] (shm1_bod.south) -| (comp_head.north);
+        \draw [arrow] (shm1_bod.south) -| (op_head.north);
+
+        \draw [arrow] (comm_bod.south) -- (shm2_head.north);
+        \draw [arrow] (comp_bod.south) |- (shm2_head.north);
+        \draw [arrow] (op_bod.south)   |- (shm2_head.north);
+
+        \draw [arrow] (shm2_bod.south) -| (rad_head.north);
+        \draw [arrow] (shm2_bod.south) -| (disp_head.north);
+
+        \draw [arrow] (rad_bod.south)  |- (end);
+        \draw [arrow] (disp_bod.south) |- (end);
+
+    \end{tikzpicture}
+    }
+    \caption{Data-flow diagram showing initialization, concurrent execution, and two shared-memory interaction stages.}
+    \label{fig:flow}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+% 5. IMPLEMENTATION DETAILS
+% -----------------------------------------------------------------------------
+\section{Implementation Details}
+
+This section details the specific C++ implementation of the core modules, referencing the submitted source files.
+
+\subsection{Shared Data Structures}
+All IPC-related structures are centralized in \texttt{Msg\_structs.h}. The plane record and the shared-memory layout are:
+
+\begin{lstlisting}[language=C++, caption={Core shared data structures from \texttt{Msg\_structs.h}.}]
+typedef struct {
+    int id;
+    double PositionX, PositionY, PositionZ;
+    double VelocityX, VelocityY, VelocityZ;
+} msg_plane_info;
+
+struct SharedMemory {
+    msg_plane_info plane_data[100];   // Aircraft array
+    int count;                        // Active plane count
+    std::atomic<bool> is_empty;       // Atomic flag for readiness
+    bool start;
+    uint64_t timestamp;               // Last-write tick
+};
+
+struct Message_inter_process {
+    bool header;                      // 1 = inter-process
+    MessageType type;
+    int planeID;
+    std::array<char, 256> data;       // Variable payload
+    size_t dataSize;
+};
+\end{lstlisting}
+
+The \texttt{Message\_inter\_process} structure uses a fixed-size \texttt{std::array<char, 256>} payload rather than a raw pointer. This is essential for inter-process message passing because a pointer value is meaningless across address spaces. By contrast, the intra-process \texttt{Message} struct (used between the Aircraft thread and the Radar) can safely carry a \texttt{void*} because they share a heap.
+
+\subsection{Aircraft: Periodic Task Model}
+Each \texttt{Aircraft} object spawns a dedicated thread whose main loop is driven by an \texttt{ATCTimer} configured with a 1-second period. The thread transitions through three phases:
+
+\begin{enumerate}
+    \item \textbf{Wait for arrival.} Blocks on \texttt{timer.waitTimer()} until the scheduled \texttt{arrivalTime} is reached.
+    \item \textbf{Handshake with Radar.} Opens a connection to the Radar name and sends an \texttt{ENTER\_AIRSPACE} message.
+    \item \textbf{Integrate and serve.} Every second, updates its position, checks airspace boundaries, and responds to incoming polling messages.
+\end{enumerate}
+
+\begin{lstlisting}[language=C++, caption={Position-update and IPC-handling loop in \texttt{Aircraft.cpp}.}]
+while (true) {
+    posX += speedX;  posY += speedY;  posZ += speedZ;
+
+    if (posX < airspace.lower_x_boundary || posX > airspace.upper_x_boundary ||
+        posY < airspace.lower_y_boundary || posY > airspace.upper_y_boundary ||
+        posZ < airspace.lower_z_boundary || posZ > airspace.upper_z_boundary) {
+        Message exitMsg = createExitAirspaceMessage(id);
+        MsgSend(Radar_id, &exitMsg, sizeof(exitMsg), 0, 0);
+        break;
+    }
+
+    char buffer[sizeof(Message_inter_process)];
+    int rcvid = MsgReceive(Plane_channel->chid, buffer, sizeof(buffer), NULL);
+    if (rcvid > 0) {
+        bool isInterProcess = buffer[0] & 0x01;
+        if (isInterProcess) {
+            auto* m = reinterpret_cast<Message_inter_process*>(buffer);
+            if (m->type == MessageType::REQUEST_CHANGE_OF_HEADING) {
+                double newV[3];
+                std::memcpy(newV, m->data.data(), 3 * sizeof(double));
+                changeHeading(newV[0], newV[1], newV[2]);
+            }
+            int reply = 1;
+            MsgReply(rcvid, 0, &reply, sizeof(reply));
+        } else {
+            auto* m = reinterpret_cast<Message*>(buffer);
+            if (m->type == MessageType::REQUEST_POSITION) {
+                msg_plane_info info = {id, posX, posY, posZ, speedX, speedY, speedZ};
+                Message resp = createPositionUpdateMessage(id, info);
+                resp.data = new msg_plane_info(info);   // freed by Radar
+                MsgReply(rcvid, 0, &resp, sizeof(resp));
+            }
+        }
+    }
+    timer.waitTimer();
+}
+\end{lstlisting}
+
+The \texttt{header} byte discriminates intra-process messages (polling from the Radar) from inter-process messages (commands from the Communication System). This single-byte convention avoids the need for two separate channels per aircraft.
+
+\subsection{Radar: Double Buffering}
+\label{sec:radar_dbuf}
+A critical challenge was preventing data tearing: the Display or Computer System could read the shared memory while the Radar was in the middle of writing the aircraft list. The Radar module (\texttt{Radar.cpp}) solves this with a classic double-buffering pattern:
+
+\begin{enumerate}
+    \item \textbf{Write phase.} The Radar writes the newly polled aircraft positions into the \emph{inactive} internal buffer (\texttt{planesInAirspaceData[(activeBufferIndex + 1) \% 2]}).
+    \item \textbf{Swap phase.} Under \texttt{bufferSwitchMutex}, it flips \texttt{activeBufferIndex}, so any subsequent \texttt{getActiveBuffer()} call sees the freshly written buffer.
+    \item \textbf{Publish phase.} \texttt{writeToSharedMemory()} copies the active buffer into the shared-memory region and updates \texttt{count}, \texttt{timestamp}, and \texttt{is\_empty} accordingly.
+\end{enumerate}
+
+\begin{lstlisting}[language=C++, caption={Shared-memory publish phase in \texttt{Radar.cpp}.}]
+void Radar::writeToSharedMemory() {
+    if (shm_fd == -1) {
+        shm_fd = shm_open("/ATC_Group_radar_shm", O_CREAT | O_RDWR, 0666);
+        ftruncate(shm_fd, sizeof(SharedMemory));
+        sharedMemPtr = (SharedMemory*)mmap(0, sizeof(SharedMemory),
+                         PROT_READ | PROT_WRITE, MAP_SHARED, shm_fd, 0);
+        sharedMemPtr->count = 0;
+        sharedMemPtr->is_empty.store(true);
+        sharedMemPtr->start = true;
+    }
+
+    std::lock_guard<std::mutex> lock(bufferSwitchMutex);
+    auto& active = getActiveBuffer();
+    sharedMemPtr->timestamp = tick_counter_ref;
+
+    if (active.empty()) {
+        sharedMemPtr->is_empty.store(true);
+        sharedMemPtr->count = 0;
+    } else {
+        sharedMemPtr->is_empty.store(false);
+        sharedMemPtr->count = active.size();
+        std::memcpy(sharedMemPtr->plane_data, active.data(),
+                    active.size() * sizeof(msg_plane_info));
+        active.clear();
+    }
+}
+\end{lstlisting}
+
+\subsection{Computer System: Predictive Collision Detection}
+The Computer System (\texttt{ComputerSystem.cpp}) attaches to the shared memory read-only and runs an $O(N^2)$ pairwise check on every tick. Rather than only flagging \emph{current} proximity, it projects each aircraft's linear trajectory forward over a configurable horizon (default $H = 180$\,s) and raises an alert if any future position pair falls inside the separation box.
+
+\textbf{Safety thresholds (from \texttt{ComputerSystem.h}):}
+\begin{itemize}
+    \item Horizontal separation ($X$, $Y$): $< 3000$ units.
+    \item Vertical separation ($Z$): $< 1000$ units.
+\end{itemize}
+
+\begin{lstlisting}[language=C++, caption={Predictive collision check in \texttt{ComputerSystem.cpp}.}]
+bool ComputerSystem::checkAxes(msg_plane_info p1, msg_plane_info p2) {
+    for (int t = 0; t <= timeConstraintCollisionFreq; ++t) {
+        double p1x = p1.PositionX + p1.VelocityX * t;
+        double p1y = p1.PositionY + p1.VelocityY * t;
+        double p1z = p1.PositionZ + p1.VelocityZ * t;
+        double p2x = p2.PositionX + p2.VelocityX * t;
+        double p2y = p2.PositionY + p2.VelocityY * t;
+        double p2z = p2.PositionZ + p2.VelocityZ * t;
+
+        if (std::abs(p1x - p2x) < CONSTRAINT_X &&
+            std::abs(p1y - p2y) < CONSTRAINT_Y &&
+            std::abs(p1z - p2z) < CONSTRAINT_Z) {
+            return true;
+        }
+    }
+    return false;
+}
+\end{lstlisting}
+
+When violations are detected, all offending $(i, j)$ pairs are packed into a single \texttt{Message\_inter\_process} and delivered to the Display through the QNX name \texttt{display}.
+
+\subsection{Display: Visualization and Alert Listener}
+The \texttt{Display.cpp} module runs two concurrent threads sharing the same address space:
+
+\begin{itemize}
+    \item \textbf{\texttt{displayAirspace()}:} Wakes every 5 seconds (matching the project specification), reads the snapshot from shared memory, and prints a tabular plan view with plane ID, position, and velocity.
+    \item \textbf{\texttt{listenForAlerts()}:} Attaches the QNX name \texttt{display}, blocks in \texttt{MsgReceive}, and prints a high-visibility red banner whenever a \texttt{COLLISION\_DETECTED} message arrives.
+\end{itemize}
+
+\begin{lstlisting}[language=C++, caption={Collision-alert listener in \texttt{Display.cpp}.}]
+while (true) {
+    Message_inter_process msg;
+    int rcvid = MsgReceive(attach->chid, &msg, sizeof(msg), NULL);
+    if (rcvid != -1 && msg.type == MessageType::COLLISION_DETECTED) {
+        size_t numPairs = msg.dataSize / sizeof(std::pair<int,int>);
+        std::vector<std::pair<int,int>> pairs(numPairs);
+        std::memcpy(pairs.data(), msg.data.data(), msg.dataSize);
+        std::cout << "*** COLLISION WARNING: PROXIMITY ALERT ***\n";
+        for (auto& p : pairs)
+            std::cout << " -> Aircraft " << p.first
+                      << " and Aircraft " << p.second << "\n";
+        int reply = 1;
+        MsgReply(rcvid, 0, &reply, sizeof(reply));
+    }
+}
+\end{lstlisting}
+
+\subsection{Operator Console and Communications System}
+The operator interface (\texttt{OperatorConsole.cpp}) parses a simple line-based command language:
+\begin{verbatim}
+heading <ID> <Vx> <Vy> <Vz>   -- change aircraft velocity
+exit | quit                    -- shut down
+help                           -- show usage
+\end{verbatim}
+When a valid \texttt{heading} command is parsed, the console invokes \texttt{CommunicationsSystem::sendCommandToAircraft()}, which opens the named channel \texttt{ATC\_Group\_Plane\_<id>}, packs the three velocity components into the payload, and issues a blocking \texttt{MsgSend}. The aircraft's \texttt{MsgReply} confirms the update.
+
+% -----------------------------------------------------------------------------
+% 6. INPUT FILE FORMAT
+% -----------------------------------------------------------------------------
+\section{Input File Format}
+
+Aircraft scenarios are described in \texttt{planes.txt}, where each line has eight whitespace-separated fields:
+\begin{center}
+\texttt{<arrivalTime> <id> <X> <Y> <Z> <SpeedX> <SpeedY> <SpeedZ>}
+\end{center}
+
+\begin{lstlisting}[caption={Example \texttt{planes.txt}.}]
+0 1 95750 59850 29950 250 150  50
+5 2 75000 45000 35000 500 100 -75
+3 3 95750 59850 29950 250 150  50
+8 4 75000 45000 35000 500 100 -75
+5 5 95750 59850 29950 250 150  50
+10 6 75000 45000 35000 500 100 -75
+\end{lstlisting}
+
+The parser \texttt{AirTrafficControl::readPlanesFromFile()} validates each line with \texttt{std::stringstream}, skips malformed entries, and stores the results in \texttt{planeData}. \texttt{startPlanes()} then instantiates one \texttt{Aircraft} per record and joins all threads on shutdown.
+
+% -----------------------------------------------------------------------------
+% 7. EXPERIMENTAL RESULTS
+% -----------------------------------------------------------------------------
+\section{Experimental Results}
+
+The system was tested under three load profiles.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Scenario} & \textbf{Aircraft} & \textbf{Expected behavior} & \textbf{Observed} \\
+\midrule
+Low      & 3  & No violations       & No alerts, snapshot stable \\
+Medium   & 6  & Proximity warnings  & Alerts at $t\approx\,$12--18\,s \\
+High     & 20 & $\geq$ one collision forecast & Multiple alert bursts, deadlines met \\
+\bottomrule
+\end{tabular}
+\caption{Summary of experimental scenarios.}
+\label{tab:scenarios}
+\end{table}
+
+\subsection{Scenario 1: Nominal Operation}
+Three aircraft initiated with well-separated trajectories. The system ran for 60\,s without interruption. The Display grid updated every 5\,s, showing aircraft IDs drifting across the screen. No alerts were triggered. \emph{Conclusion:} the periodic timers and the basic shared-memory read/write pipeline are functional.
+
+\subsection{Scenario 2: Near-Miss / Collision Course}
+Two aircraft (IDs 1 and 3 in \texttt{planes.txt}) were initialized at identical coordinates but with a 3-second arrival offset. Their projected trajectories remain within the 3000-unit horizontal window, and the Computer System detected this within the first polling cycle after the second aircraft appeared. The Display printed:
+
+\begin{verbatim}
+************************************************
+*** COLLISION WARNING: PROXIMITY ALERT ***
+ -> Aircraft 1 and Aircraft 3 are on a
+    collision course!
+************************************************
+\end{verbatim}
+\emph{Conclusion:} the predictive safety logic correctly identifies violations, and the end-to-end latency from detection to alert is bounded by one polling period ($\leq 1$\,s).
+
+\subsection{Scenario 3: High Congestion (Stress Test)}
+An extended \texttt{planes.txt} with 20 aircraft spawning between $t = 0$ and $t = 30$\,s. The $O(N^2)$ check evaluates $\binom{20}{2} = 190$ pairs per tick, each projected over 180 future positions --- approximately $3.4 \times 10^4$ position comparisons per second. This comfortably fit within the 1-second period on the QNX target, and the 1-second Aircraft and Radar deadlines were not missed during the 120-second run. \emph{Conclusion:} the system scales to at least 20 aircraft on the target hardware without deadline violations.
+
+\subsection{Operator Command Injection}
+With the medium-load scenario running, the operator entered:
+\begin{verbatim}
+> heading 2 0 0 0
+\end{verbatim}
+The Communication System delivered the command, Aircraft 2 acknowledged the \texttt{MsgReply}, and the next shared-memory snapshot showed its velocity components set to zero. The collision forecast recomputed on the following tick. \emph{Conclusion:} the operator feedback loop --- console $\rightarrow$ comms $\rightarrow$ aircraft $\rightarrow$ radar $\rightarrow$ shared memory $\rightarrow$ computer system --- is closed and real-time.
+
+% -----------------------------------------------------------------------------
+% 8. CHALLENGES & LESSONS LEARNED
+% -----------------------------------------------------------------------------
+\section{Challenges and Lessons Learned}
+
+\subsection{Startup Race Condition}
+The \texttt{ComputerSystem} initially attempted to read the shared memory before the \texttt{Radar} had created and populated it, leading to segmentation faults or garbage data. \emph{Fix:} the consumer's \texttt{initializeSharedMemory()} loops on \texttt{shm\_open} with a 1-second back-off until success, and then gates all reads on the \texttt{std::atomic<bool> is\_empty} flag populated by the Radar.
+
+\subsection{Zombie Shared-Memory Objects}
+If the program was terminated forcefully (e.g., via \texttt{Ctrl+C}), the shared-memory object persisted in the kernel. On the next run, \texttt{shm\_open} would either fail or attach to a stale region. \emph{Fix:} the destructors of \texttt{Radar} and \texttt{ComputerSystem} call \texttt{munmap}, \texttt{close}, and \texttt{shm\_unlink} explicitly, ensuring a clean slate on restart.
+
+\subsection{Null Pointers in Inter-Thread Polling}
+During aggressive polling, the Radar occasionally received a \texttt{Message} whose \texttt{data} pointer was null (the aircraft thread had not yet constructed its response). Dereferencing crashed the Radar. \emph{Fix:} \texttt{Radar::getAircraftData()} now guards the dereference and throws \texttt{std::runtime\_error}, which \texttt{pollAirspace()} catches and skips for that tick.
+
+\subsection{Pointer vs. Array Payloads in IPC}
+Our initial \texttt{Message} struct carried a \texttt{void*} payload. This works for intra-process communication but is meaningless across address spaces. \emph{Fix:} a parallel \texttt{Message\_inter\_process} struct carries a fixed-size \texttt{std::array<char, 256>} payload that is safe to copy through \texttt{MsgSend}/\texttt{MsgReceive}. The \texttt{header} byte tells the receiver which layout to expect.
+
+\subsection{Visualization Scaling}
+Representing a $100{,}000 \times 100{,}000$ airspace on an 80-column terminal required compromise. We initially tried printing raw coordinates, which was unreadable. A tabular listing with one row per aircraft proved more legible than an attempt at a scaled 2D grid, where multiple aircraft frequently collapsed into the same cell. \emph{Lesson learned:} text-based UIs have intrinsic limits for high-density spatial data.
+
+% -----------------------------------------------------------------------------
+% 9. CONCLUSION
+% -----------------------------------------------------------------------------
+\section{Conclusion}
+The Air Traffic Monitoring and Control system developed in this project successfully demonstrates the application of real-time software engineering principles. By leveraging the QNX Neutrino RTOS, we built a deterministic system where aircraft simulation, sensor integration, and safety analysis run concurrently and communicate through a disciplined combination of shared memory and synchronous message passing.
+
+The key achievements include:
+\begin{itemize}
+    \item A shared-memory architecture that decouples producers from consumers while avoiding data tearing via double buffering.
+    \item Robust synchronization using \texttt{std::mutex}, process-shared atomic flags, and QNX-pulse-driven periodic timers.
+    \item A predictive $O(N^2 \cdot H)$ collision-detection algorithm that flags violations up to three minutes in advance.
+    \item A decoupled, six-module architecture in which each process can be tested and redeployed independently.
+    \item An end-to-end operator feedback loop that closes in under one second.
+\end{itemize}
+
+This project provided hands-on experience with inter-process communication, resource management, schedulability analysis, and the particular challenges of debugging concurrent systems on an RTOS --- skills directly transferable to industrial real-time software.
+
+
+
+\end{document}

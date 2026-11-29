@@ -1,5 +1,10 @@
 # Simplified En-Route Air Traffic Monitoring and Control — Project Report
 
+> **The submitted report is [`report-latex/report.tex`](../report-latex/report.tex)**, which
+> carries the title page, the student declaration and the architecture figures.
+> This Markdown file is the repository's readable copy of the same material;
+> `scripts/make_submission.sh` rebuilds both so neither can drift.
+
 **COEN 320 — Introduction to Real-Time Systems**
 Concordia University · Fall 2026 · Experiments 4 and 5
 Target platform: QNX Neutrino (SDP 7.0+), x86_64 virtual machine and aarch64 Raspberry Pi 4
