@@ -1,0 +1,30 @@
+# COEN 320 - Simplified En-Route ATC - COLLISION DEMONSTRATION
+# Hand-built so that every branch of the separation logic is exercised and can
+# be checked against the display by eye.
+#
+# Time  ID   X       Y       Z       SpeedX  SpeedY  SpeedZ
+#
+# -- Pair A: head-on at the same flight level ------------------------------
+# Closing speed 400 u/s from 12 000 units apart. The horizontal minimum
+# (3 000) is breached from t = 22.5 s and the vertical gap is only 500, so
+# separation is genuinely lost. Predicted immediately with the default n=180.
+0       1    50000   50000   30000   200     0       0
+0       2    62000   50000   30500   -200    0       0
+#
+# -- Pair B: crossing tracks, 14 000 units apart vertically ----------------
+# Their horizontal paths cross exactly, so a detector that tested the axes
+# independently, or ignored altitude, would raise a false alarm here. The
+# correct conjunction stays silent: this is the control case.
+0       3    20000   10000   20000   150     200     0
+0       4    20000   90000   34000   150     -200    0
+#
+# -- Pair C: conflict that only develops after a descent -------------------
+# Horizontally converging from t = 34 s, but vertically still 4 000 apart and
+# closing at 60 u/s, so separation is not lost until t = 50 s. Visible with
+# n = 180, invisible with n = 30: good for demonstrating "n <seconds>".
+5       5    30000   60000   22000   250     0       0
+5       6    45000   61000   26000   -100    0       -60
+#
+# -- Transit traffic: shows handoffs in and out of the sector --------------
+10      7    5000    50000   18000   600     0       0
+20      8    95000   30000   38000   -500    0       0
