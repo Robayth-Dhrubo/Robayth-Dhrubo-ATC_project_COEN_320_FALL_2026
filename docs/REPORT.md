@@ -579,7 +579,7 @@ rather than printing output for a human to inspect. It exits non-zero on any
 failure, so it works as a regression gate.
 
 ```
-passed: 61   failed: 0
+passed: 62   failed: 0
 ```
 
 The checks cover, per scenario: shared-memory creation, radar channel
@@ -607,8 +607,17 @@ header and the requirement was passing vacuously. The `history` scenario runs
 for 70 seconds and asserts that at least two snapshots and real per-aircraft
 rows were written. A requirement that cannot fail is not tested.
 
-A final check runs the feasibility analysis and requires it to report the task
-set as schedulable.
+Two final checks cover what the scenarios cannot. The first runs the
+feasibility analysis and requires it to report the task set as schedulable. The
+second, `make qnxcheck`, compiles every source with `__QNXNTO__` defined
+against stub headers carrying the real Neutrino signatures. That closes a
+specific hazard created by the host build: on a workstation every call to
+`MsgSend`, `name_attach` or `SIGEV_PULSE_INIT` is type-checked against our own
+shim declarations, so a shim signature that disagrees with Neutrino's would
+compile here and fail on the target. The check was itself verified by
+deliberately corrupting a stub signature and confirming it fails. It proves the
+call sites are correct; it does not prove the system links or runs on QNX, and
+section 10 is explicit that measurements must come from the target.
 
 ---
 

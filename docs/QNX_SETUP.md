@@ -145,7 +145,23 @@ Nothing else needs touching; `ATCConfig.h` derives every name from it.
 
 ---
 
-## 8. Off-target development
+## 8. Checking the QNX build without a QNX machine
+
+```bash
+make qnxcheck
+```
+
+This compiles every source with `__QNXNTO__` defined, against stub headers that
+declare the real Neutrino signatures (`tools/qnx-stub/`). It selects the QNX
+code paths, excludes the POSIX shim, and type-checks every QNX call site
+against the genuine API — which is the one class of error the host build cannot
+catch, because on the host those calls resolve to our own shim declarations.
+
+It proves the call sites are correct. It does not prove the project links or
+runs, and it says nothing about timing. Build on the target before trusting any
+measurement.
+
+## 9. Off-target development
 
 The same sources build and run on a Linux or macOS workstation:
 

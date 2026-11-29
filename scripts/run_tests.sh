@@ -208,6 +208,15 @@ for sc in "${SCENARIOS[@]}"; do
     esac
 done
 
+# The QNX code paths must still type-check against the real Neutrino
+# signatures. This is the only check here that covers the target build; see
+# tools/qnx-stub/README.md for what it does and does not prove.
+if make qnxcheck > logs/qnxcheck.txt 2>&1; then
+    check "QNX code paths type-check against real Neutrino signatures" ok
+else
+    check "QNX code paths type-check against real Neutrino signatures" no
+fi
+
 # Rate-monotonic feasibility must hold for the measured task set.
 if ./build/rma > logs/rma.txt 2>&1; then
     check "rate-monotonic feasibility (28 aircraft)" ok

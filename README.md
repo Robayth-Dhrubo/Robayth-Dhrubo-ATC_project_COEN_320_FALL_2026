@@ -100,6 +100,7 @@ make                                    # builds all three processes into build/
 make demo                               # collision scenario with the live display
 make test                               # the full verification suite
 make rma                                # rate-monotonic feasibility analysis
+make qnxcheck                           # type-check the QNX paths, no QNX machine needed
 ```
 
 `make demo` starts the surveillance process and the computer system in the
@@ -215,10 +216,11 @@ reported and skipped rather than silently corrupting the run.
 
 ## Verification
 
-`make test` runs seven scenarios and asserts on the outcome of each — 61 checks
+`make test` runs seven scenarios and asserts on the outcome of each — 62 checks
 in total, covering shared-memory creation, channel registration, handoffs,
 rendering, the three collision cases, the operator console round trip, command
-logging, the 30-second airspace history, and rate-monotonic feasibility. See
+logging, the 30-second airspace history, the QNX call-site signature check,
+and rate-monotonic feasibility. See
 **[docs/REPORT.md](docs/REPORT.md)** for the measured execution times, the
 overload behaviour and the schedulability analysis.
 

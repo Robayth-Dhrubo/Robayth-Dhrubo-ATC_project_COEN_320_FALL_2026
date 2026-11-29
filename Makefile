@@ -19,6 +19,7 @@
 #      make demo       collision scenario, accelerated, live display
 #      make test       run every scenario headless and check the results
 #      make rma        rate-monotonic feasibility analysis
+#      make qnxcheck   type-check the QNX code paths without a QNX machine
 #      make clean
 # ===========================================================================
 
@@ -44,7 +45,7 @@ DISP_SRC   := Display/src/main.cpp Display/src/Display.cpp \
 
 BINS := $(BUILD)/Lab4_ATC $(BUILD)/ATC_Computer $(BUILD)/Display $(BUILD)/rma
 
-.PHONY: all clean run demo test rma dirs sync
+.PHONY: all clean run demo test rma qnxcheck dirs sync
 
 all: dirs $(BINS)
 
@@ -79,6 +80,21 @@ test: all
 
 rma: $(BUILD)/rma
 	@$(BUILD)/rma
+
+# Compile every source as if on QNX, against stub headers carrying the REAL
+# Neutrino signatures. Catches the one class of bug the host build cannot: a
+# call site that matches our POSIX shim but not the actual QNX API.
+# See tools/qnx-stub/README.md.
+qnxcheck:
+	@echo "type-checking the QNX code paths (no QNX machine required)..."
+	@for p in Lab4_ATC ATC_Computer Display; do \
+		printf '  %-14s ' "$$p"; \
+		$(CXX) -std=gnu++14 $(WARN) -D__QNXNTO__ -D__QNX__ \
+			-Itools/qnx-stub -I$(COMMON) -I$$p/src \
+			-fsyntax-only $$p/src/*.cpp || exit 1; \
+		echo "OK"; \
+	done
+	@echo "all QNX call sites match the real Neutrino signatures"
 
 clean:
 	rm -rf $(BUILD) logs
