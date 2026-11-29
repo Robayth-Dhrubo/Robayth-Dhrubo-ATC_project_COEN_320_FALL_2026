@@ -1,0 +1,34 @@
+# host build output
+build/
+build-*/
+logs/
+
+# QNX Momentics managed-build output
+*-debug/
+*-release/
+*-profile/
+*-coverage/
+.settings/
+*.o
+*.d
+*.so
+*.a
+
+# runtime artefacts
+airspace_history.log
+operator_commands.log
+*.sock
+core
+core.*
+
+# editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+__pycache__/
+
+# submission package: derived output, rebuilt by scripts/make_submission.sh
+# (kept out of git so a stale PDF can never ship in place of the real report)
+submission/

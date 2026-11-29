@@ -1,0 +1,53 @@
+# ===========================================================================
+#  Lab4_ATC/Makefile.qcc  --  command-line QNX build with qcc
+# ---------------------------------------------------------------------------
+#  Momentics builds this project with its own generated makefiles, so this
+#  file is NOT used by the IDE; it is here so the project can also be built
+#  and rebuilt from a shell on the QNX target or from the SDP command prompt,
+#  which is what the automated checks and the demonstration scripts use.
+#
+#  Usage, after sourcing the SDP environment (qnxsdp-env.sh):
+#      make -f Makefile.qcc                  # x86_64 (the target the project
+#                                            #   description names)
+#      make -f Makefile.qcc CPU=aarch64le    # Raspberry Pi 4 in the GCS lab
+#      make -f Makefile.qcc clean
+#
+#  -std=gnu++14 is requested explicitly rather than relying on the compiler
+#  default: the sources need C++11 at minimum (std::thread, std::atomic,
+#  std::shared_ptr) and older qcc releases default to gnu++98.
+# ===========================================================================
+
+CPU      ?= x86_64
+CXX       = qcc -Vgcc_nto$(CPU)
+CXXFLAGS  = -std=gnu++14 -Wall -Wextra -O2 -g -lang-c++
+LDFLAGS   = -lang-c++
+LDLIBS    =
+# No -lsocket: the only socket code in this project is the host
+# compatibility shim, and ATCPlatform.h excludes it on QNX.
+
+TARGET   := Lab4_ATC
+SRCDIR   := src
+OBJDIR   := build-$(CPU)
+
+SRCS := $(wildcard $(SRCDIR)/*.cpp)
+OBJS := $(patsubst $(SRCDIR)/%.cpp,$(OBJDIR)/%.o,$(SRCS))
+DEPS := $(OBJS:.o=.d)
+
+.PHONY: all clean
+
+all: $(OBJDIR)/$(TARGET)
+
+$(OBJDIR):
+	@mkdir -p $(OBJDIR)
+
+$(OBJDIR)/%.o: $(SRCDIR)/%.cpp | $(OBJDIR)
+	$(CXX) $(CXXFLAGS) -I$(SRCDIR) -MMD -MP -c $< -o $@
+
+$(OBJDIR)/$(TARGET): $(OBJS)
+	$(CXX) $(LDFLAGS) $^ -o $@ $(LDLIBS)
+	@echo "built $@ for $(CPU)"
+
+clean:
+	rm -rf $(OBJDIR)
+
+-include $(DEPS)
