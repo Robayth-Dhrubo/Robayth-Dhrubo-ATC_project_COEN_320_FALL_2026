@@ -26,10 +26,27 @@ The graded artefact is the QNX build. This is the procedure.
 3. Momentics finds all three projects: `Lab4_ATC`, `ATC_Computer`, `Display`.
    Import all three. Leave *Copy projects into workspace* unchecked so the
    repository stays the single source of truth.
-4. For each project, set the target architecture to match the target:
-   **Properties → QNX C/C++ Project → Build Variants** — `aarch64le` for the
-   Raspberry Pi, `x86_64` for a virtual machine.
-5. **Project → Build All.**
+4. **Project → Build All.**
+
+Both architectures the course uses are already configured, so there is nothing
+to set up by hand. Each project ships eight build variants:
+
+| Variant | Target |
+|---|---|
+| `x86_64-debug`, `-release`, `-profile`, `-coverage` | the x86 virtual machine the project description names |
+| `aarch64le-debug`, `-release`, `-profile`, `-coverage` | the Raspberry Pi 4 targets in the GCS lab |
+
+Pick one with **Project → Build Configurations → Set Active**, or build them
+all. The lab template shipped `aarch64le` only; the `x86_64` variants were
+added because §6 of the project description requires SDP "for x86 Targets",
+and a project that needs a manual architecture change before it compiles is a
+project that fails to build for whoever opens it first.
+
+`python3 tools/check_cproject.py` (also `make projcheck`) validates these
+files: it checks that every configuration has its own toolchain, that scanner
+discovery covers all of them, and that `x86_64-debug` really does compile for
+x86_64. Eclipse never checks any of that, and a broken cross-reference gives
+a project that imports cleanly and then refuses to build.
 
 Each project is self-contained; there are no cross-project include paths to
 configure. The shared files are present in all three `src/` folders, kept in
@@ -43,7 +60,8 @@ target or in a script:
 
 ```bash
 source /path/to/qnx710/qnxsdp-env.sh
-make -f Makefile.qcc CPU=aarch64le       # or CPU=x86_64
+make -f Makefile.qcc                     # x86_64, the default
+make -f Makefile.qcc CPU=aarch64le       # Raspberry Pi 4
 ```
 
 ---
@@ -54,14 +72,14 @@ Copy the three binaries and one flight plan to the same directory on the
 target:
 
 ```bash
-scp Lab4_ATC/build-aarch64le/Lab4_ATC          root@TARGET:/tmp/atc/
-scp ATC_Computer/build-aarch64le/ATC_Computer  root@TARGET:/tmp/atc/
-scp Display/build-aarch64le/Display            root@TARGET:/tmp/atc/
-scp input/planes_collision.txt                 root@TARGET:/tmp/atc/
+scp Lab4_ATC/build-x86_64/Lab4_ATC          root@TARGET:/tmp/atc/
+scp ATC_Computer/build-x86_64/ATC_Computer  root@TARGET:/tmp/atc/
+scp Display/build-x86_64/Display            root@TARGET:/tmp/atc/
+scp input/planes_collision.txt              root@TARGET:/tmp/atc/
 ```
 
-With Momentics managed build the binaries are under
-`<project>/aarch64le-debug/` instead; adjust the paths. The IDE's **Target File
+With Momentics managed build the binaries are under `<project>/x86_64-debug/`
+(or `<project>/aarch64le-debug/` on the Pi) instead; adjust the paths. The IDE's **Target File
 System Navigator** can also drag them across.
 
 ---

@@ -28,3 +28,7 @@ core.*
 *~
 .DS_Store
 __pycache__/
+
+# submission package: derived output, rebuilt by scripts/make_submission.sh
+# (kept out of git so a stale PDF can never ship in place of the real report)
+submission/

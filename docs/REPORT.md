@@ -579,7 +579,7 @@ rather than printing output for a human to inspect. It exits non-zero on any
 failure, so it works as a regression gate.
 
 ```
-passed: 62   failed: 0
+passed: 63   failed: 0
 ```
 
 The checks cover, per scenario: shared-memory creation, radar channel
@@ -707,7 +707,7 @@ radar sweep time is independent of how much traffic is in the sector.
 
 ```bash
 make                  # build all three processes
-make test             # 62 checks across seven scenarios
+make test             # 63 checks across seven scenarios
 make rma              # rate-monotonic feasibility analysis
 make qnxcheck         # type-check the QNX paths without a QNX machine
 make demo             # live display, collision scenario

@@ -217,6 +217,13 @@ else
     check "QNX code paths type-check against real Neutrino signatures" no
 fi
 
+# The Momentics project files must stay valid for both required architectures.
+if python3 tools/check_cproject.py > logs/projcheck.txt 2>&1; then
+    check "Momentics .cproject valid for aarch64le and x86_64" ok
+else
+    check "Momentics .cproject valid for aarch64le and x86_64" no
+fi
+
 # Rate-monotonic feasibility must hold for the measured task set.
 if ./build/rma > logs/rma.txt 2>&1; then
     check "rate-monotonic feasibility (28 aircraft)" ok

@@ -7,8 +7,9 @@
 #  which is what the automated checks and the demonstration scripts use.
 #
 #  Usage, after sourcing the SDP environment (qnxsdp-env.sh):
-#      make -f Makefile.qcc                  # aarch64le (Raspberry Pi 4)
-#      make -f Makefile.qcc CPU=x86_64       # x86_64 virtual machine
+#      make -f Makefile.qcc                  # x86_64 (the target the project
+#                                            #   description names)
+#      make -f Makefile.qcc CPU=aarch64le    # Raspberry Pi 4 in the GCS lab
 #      make -f Makefile.qcc clean
 #
 #  -std=gnu++14 is requested explicitly rather than relying on the compiler
@@ -16,11 +17,13 @@
 #  std::shared_ptr) and older qcc releases default to gnu++98.
 # ===========================================================================
 
-CPU      ?= aarch64le
+CPU      ?= x86_64
 CXX       = qcc -Vgcc_nto$(CPU)
 CXXFLAGS  = -std=gnu++14 -Wall -Wextra -O2 -g -lang-c++
 LDFLAGS   = -lang-c++
-LDLIBS    = -lsocket
+LDLIBS    =
+# No -lsocket: the only socket code in this project is the host
+# compatibility shim, and ATCPlatform.h excludes it on QNX.
 
 TARGET   := Lab4_ATC
 SRCDIR   := src

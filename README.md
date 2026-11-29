@@ -101,6 +101,8 @@ make demo                               # collision scenario with the live displ
 make test                               # the full verification suite
 make rma                                # rate-monotonic feasibility analysis
 make qnxcheck                           # type-check the QNX paths, no QNX machine needed
+make projcheck                          # validate the Momentics project files
+./scripts/make_submission.sh            # build and verify the submission zip
 ```
 
 `make demo` starts the surveillance process and the computer system in the
@@ -124,8 +126,11 @@ terminal.
 ### On QNX Neutrino (the graded target)
 
 See **[docs/QNX_SETUP.md](docs/QNX_SETUP.md)** for the full procedure. In short:
-import the three project folders into QNX Momentics, build each one, copy the
-binaries and one `input/planes_*.txt` to the target, and run them in this order:
+import the three project folders into QNX Momentics and build. Both required
+architectures are preconfigured — `x86_64` for a virtual machine and
+`aarch64le` for the lab's Raspberry Pi 4 — so there is no architecture to set
+by hand. Copy the binaries and one `input/planes_*.txt` to the target, then run
+them in this order:
 
 ```
 # terminal 1 — must be first: it creates the shared memory and the radar channel
@@ -216,15 +221,31 @@ reported and skipped rather than silently corrupting the run.
 
 ## Verification
 
-`make test` runs seven scenarios and asserts on the outcome of each — 62 checks
+`make test` runs seven scenarios and asserts on the outcome of each — 63 checks
 in total, covering shared-memory creation, channel registration, handoffs,
 rendering, the three collision cases, the operator console round trip, command
 logging, the 30-second airspace history, the QNX call-site signature check,
-and rate-monotonic feasibility. See
+the Momentics project files, and rate-monotonic feasibility. See
 **[docs/REPORT.md](docs/REPORT.md)** for the measured execution times, the
 overload behaviour and the schedulability analysis.
 
 ---
+
+## Submitting
+
+```bash
+./scripts/make_submission.sh
+```
+
+Regenerates the report PDF from `docs/REPORT.md`, validates the Momentics
+project files and the QNX call sites, assembles source, sample flight plans,
+scripts and documentation into `submission/COEN320_ATC_Dhrubo.zip`, and then
+checks the archive actually contains what the project description asks for
+rather than assuming it did.
+
+`submission/` is not tracked in git: the package is derived, and a stale PDF
+sitting next to an edited `REPORT.md` is exactly the failure worth preventing.
+Build it fresh when you submit.
 
 ## Documents
 

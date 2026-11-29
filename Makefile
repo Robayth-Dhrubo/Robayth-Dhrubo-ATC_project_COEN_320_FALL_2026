@@ -20,6 +20,7 @@
 #      make test       run every scenario headless and check the results
 #      make rma        rate-monotonic feasibility analysis
 #      make qnxcheck   type-check the QNX code paths without a QNX machine
+#      make projcheck  validate the Momentics .cproject files
 #      make clean
 # ===========================================================================
 
@@ -45,7 +46,7 @@ DISP_SRC   := Display/src/main.cpp Display/src/Display.cpp \
 
 BINS := $(BUILD)/Lab4_ATC $(BUILD)/ATC_Computer $(BUILD)/Display $(BUILD)/rma
 
-.PHONY: all clean run demo test rma qnxcheck dirs sync
+.PHONY: all clean run demo test rma qnxcheck projcheck dirs sync
 
 all: dirs $(BINS)
 
@@ -95,6 +96,11 @@ qnxcheck:
 		echo "OK"; \
 	done
 	@echo "all QNX call sites match the real Neutrino signatures"
+
+# Eclipse CDT never validates .cproject for us: a broken cross-reference gives
+# a project that imports but will not build, discovered only on the target.
+projcheck:
+	@python3 tools/check_cproject.py
 
 clean:
 	rm -rf $(BUILD) logs
