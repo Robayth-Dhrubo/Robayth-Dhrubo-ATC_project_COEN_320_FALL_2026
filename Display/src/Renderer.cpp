@@ -366,17 +366,22 @@ std::string Renderer::feed(const FrameData& f) const
             const int lo = std::min(a.idA, a.idB);
             const int hi = std::max(a.idA, a.idB);
             char line[200];
+            /* Gaps are those at the onset of the violation, so the
+             * breaching axis necessarily sits at its minimum; the wording
+             * says so rather than inviting a "3000 < 3000" misreading. */
             if (nowv)
                 std::snprintf(line, sizeof(line),
                     " *** SEPARATION LOST: Aircraft %d and %d  "
-                    "(horizontal %.0f, vertical %.0f) ***",
-                    lo, hi, a.horizontalGap, a.verticalGap);
+                    "at onset h=%.0f v=%.0f (minima %.0f/%.0f) ***",
+                    lo, hi, a.horizontalGap, a.verticalGap,
+                    SEPARATION_X, SEPARATION_Z);
             else
                 std::snprintf(line, sizeof(line),
                     " *** COLLISION WARNING: Aircraft %d and %d in %.0f s  "
-                    "(horizontal %.0f, vertical %.0f) ***",
+                    "at onset h=%.0f v=%.0f (minima %.0f/%.0f) ***",
                     lo, hi, a.timeToViolation,
-                    a.horizontalGap, a.verticalGap);
+                    a.horizontalGap, a.verticalGap,
+                    SEPARATION_X, SEPARATION_Z);
             os << colour(nowv ? AlertLevel::Critical : AlertLevel::Warning)
                << line << reset() << "\n";
         }

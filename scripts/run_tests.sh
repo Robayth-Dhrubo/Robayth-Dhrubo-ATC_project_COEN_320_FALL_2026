@@ -135,12 +135,37 @@ run_scenario() {
 # ===========================================================================
 SCENARIOS=("$@")
 if [[ ${#SCENARIOS[@]} -eq 0 ]]; then
-    SCENARIOS=(low medium high overload collision console)
+    SCENARIOS=(low medium high overload collision console history)
 fi
 
 for sc in "${SCENARIOS[@]}"; do
     case "$sc" in
         low)       run_scenario low       input/planes_low.txt       12 ;;
+        history)   # Long enough for the 30 s airspace-history task to fire
+                   # twice. Every other scenario is shorter than one history
+                   # period, so without this the requirement went untested.
+                   run_scenario history   input/planes_collision.txt 70
+                   hl="logs/test_history/airspace_history.log"
+                   if [[ -f "$hl" ]] && grep -qE '^# t=[0-9]+s  aircraft=[1-9]' "$hl"; then
+                       check "history: airspace written to the history file" ok
+                   else
+                       check "history: airspace written to the history file" no
+                   fi
+                   rows=$(grep -cE '^ *[0-9]+ +[0-9]+ +[0-9]' "$hl" 2>/dev/null || true)
+                   rows=${rows:-0}
+                   if [[ "$rows" -ge 8 ]]; then
+                       check "history: per-aircraft rows recorded ($rows)" ok
+                   else
+                       check "history: per-aircraft rows recorded ($rows)" no
+                   fi
+                   snaps=$(grep -cE '^# t=' "$hl" 2>/dev/null || true)
+                   snaps=${snaps:-0}
+                   if [[ "$snaps" -ge 2 ]]; then
+                       check "history: logged on a 30 s period ($snaps snapshots)" ok
+                   else
+                       check "history: logged on a 30 s period ($snaps snapshots)" no
+                   fi
+                   ;;
         medium)    run_scenario medium    input/planes_medium.txt    15 ;;
         high)      run_scenario high      input/planes_high.txt      18 ;;
         overload)  run_scenario overload  input/planes_overload.txt  20 ;;

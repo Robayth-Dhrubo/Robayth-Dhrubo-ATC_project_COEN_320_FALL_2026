@@ -350,16 +350,25 @@ void ComputerSystem::checkCollision(std::uint64_t currentTime,
             /* "Emit an alarm if a safety violation is found or if a safety
              *  violation will happen within 3 minutes." */
             const bool now = (pr.timeToViolation <= 0.5);
+            /* The gaps reported are those at the INSTANT the violation
+             * begins, which is why the breaching axis reads exactly at its
+             * minimum: that instant is by definition where the gap reaches the
+             * threshold. Printing it as "3000 < 3000" invited the reader to
+             * think the comparison was wrong, so the line now names what the
+             * figures are and quotes the minima separately. */
+            const int lo = std::min(cp.idA, cp.idB);
+            const int hi = std::max(cp.idA, cp.idB);
             std::cout << (now ? "*** SEPARATION VIOLATION"
                               : "*** PREDICTED SEPARATION VIOLATION")
-                      << ": Aircraft " << cp.idA << " and " << cp.idB;
+                      << ": Aircraft " << lo << " and " << hi;
             if (!now)
                 std::cout << " in " << std::fixed << std::setprecision(1)
                           << pr.timeToViolation << " s";
-            std::cout << " (horizontal " << std::fixed << std::setprecision(0)
-                      << pr.horizontalGap << " < " << CONSTRAINT_X
-                      << ", vertical " << pr.verticalGap << " < " << CONSTRAINT_Z
-                      << ") at t=" << currentTime << " s ***" << std::endl;
+            std::cout << std::fixed << std::setprecision(0)
+                      << " | at onset: horizontal " << pr.horizontalGap
+                      << ", vertical " << pr.verticalGap
+                      << " (minima " << CONSTRAINT_X << "/" << CONSTRAINT_Z << ")"
+                      << " | t=" << currentTime << " s ***" << std::endl;
             ++alarmCount;
         }
     }

@@ -574,12 +574,12 @@ receives on it, never by a second thread**.
 
 ## 9. Verification
 
-`scripts/run_tests.sh` runs six scenarios and asserts on the outcome of each
+`scripts/run_tests.sh` runs seven scenarios and asserts on the outcome of each
 rather than printing output for a human to inspect. It exits non-zero on any
 failure, so it works as a regression gate.
 
 ```
-passed: 51   failed: 0
+passed: 61   failed: 0
 ```
 
 The checks cover, per scenario: shared-memory creation, radar channel
@@ -599,6 +599,13 @@ verifies the whole round trip: the look-ahead changes at run time, augmented
 information is requested, an order reaches an aircraft and is applied by it
 (`order accepted` in the surveillance log), and every command appears in
 `operator_commands.log`.
+
+A seventh scenario exists only to exercise the 30-second airspace history. It
+is worth explaining why. Every other scenario runs for 12 to 30 seconds, which
+is shorter than one history period, so the log file only ever contained its
+header and the requirement was passing vacuously. The `history` scenario runs
+for 70 seconds and asserts that at least two snapshots and real per-aircraft
+rows were written. A requirement that cannot fail is not tested.
 
 A final check runs the feasibility analysis and requires it to report the task
 set as schedulable.
