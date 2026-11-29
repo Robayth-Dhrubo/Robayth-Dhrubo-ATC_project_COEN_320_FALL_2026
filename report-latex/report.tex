@@ -297,7 +297,7 @@ Serving interrogations from inside the 1\,Hz loop cannot work beyond a single ai
     \caption{Process and data-path architecture. Solid paths are QNX message passing except the two marked read-only, which are shared-memory mappings.}
     \label{fig:arch}
 \end{figure}
-
+\newpage
 \subsection{IPC namespace}
 Every channel name and the shared-memory object name are built from one macro in \texttt{ATCConfig.h}:
 
@@ -312,7 +312,7 @@ Every channel name and the shared-memory object name are built from one macro in
 
 This is the handout's ``shared resource uniqueness'' requirement: several groups share one target, and two of them registering \texttt{Radar} would silently steal each other's aircraft. The prefix is overridable at build time with \texttt{-DATC\_GROUP='"team7"'}.
 
-% -----------------------------------------------------------------------------
+
 \section{Data Flow and Execution Logic}
 
 \begin{figure}[H]
@@ -751,7 +751,7 @@ The verification suite caught two cases of my own work being untested rather tha
 \texttt{scripts/run\_tests.sh} runs seven scenarios and asserts on the outcome of each rather than printing output for a human to inspect, exiting non-zero on any failure.
 
 \begin{verbatim}
-passed: 63   failed: 0
+passed: 64   failed: 0
 \end{verbatim}
 
 Per scenario the checks cover shared-memory creation, radar channel registration, aircraft handoff into the sector, the computer system attaching to shared memory, the display rendering a plan view and observing live traffic, and the absence of crashes. Three further checks target the collision logic specifically: that pair A's separation loss is detected, that pair B is correctly \emph{not} alarmed, and that pair C is predicted ahead of time. The console scenario pipes a command script in and verifies the whole round trip. The history scenario runs long enough for the 30-second logger to fire twice. Two final checks confirm that the QNX call sites still match the real Neutrino signatures and that the task set remains feasible under rate monotonic.

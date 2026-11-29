@@ -112,16 +112,22 @@ int main(int argc, char** argv)
     if (nAircraft < 0) nAircraft = 0;
 
     std::vector<Task> tasks;
-    tasks.push_back(Task{"Operator console poll", PERIOD_OPERATOR_MS, cOperator, PRIO_OPERATOR, 0, false});
-    tasks.push_back(Task{"Collision prediction",  PERIOD_COMPUTER_MS, cComputer, PRIO_COMPUTER, 0, false});
-    tasks.push_back(Task{"Radar sweep",           PERIOD_RADAR_MS,    cRadar,    PRIO_RADAR,    0, false});
+    tasks.push_back(Task{"Operator console poll",
+                         PERIOD_OPERATOR_MS, cOperator, PRIO_OPERATOR, 0, false});
+    tasks.push_back(Task{"Collision prediction",
+                         PERIOD_COMPUTER_MS, cComputer, PRIO_COMPUTER, 0, false});
+    tasks.push_back(Task{"Radar sweep",
+                         PERIOD_RADAR_MS,    cRadar,    PRIO_RADAR,    0, false});
     for (int i = 0; i < nAircraft; ++i) {
         char nm[64];
         std::snprintf(nm, sizeof(nm), "Aircraft %d position update", i + 1);
-        tasks.push_back(Task{nm, PERIOD_AIRCRAFT_MS, cAircraft, PRIO_AIRCRAFT, 0, false});
+        tasks.push_back(Task{nm,
+                             PERIOD_AIRCRAFT_MS, cAircraft, PRIO_AIRCRAFT, 0, false});
     }
-    tasks.push_back(Task{"Display plan view",     PERIOD_DISPLAY_MS,  cDisplay,  PRIO_DISPLAY,  0, false});
-    tasks.push_back(Task{"Airspace history log",  PERIOD_HISTORY_MS,  cHistory,  PRIO_HISTORY,  0, false});
+    tasks.push_back(Task{"Display plan view",
+                         PERIOD_DISPLAY_MS,  cDisplay,  PRIO_DISPLAY,  0, false});
+    tasks.push_back(Task{"Airspace history log",
+                         PERIOD_HISTORY_MS,  cHistory,  PRIO_HISTORY,  0, false});
 
     /* Rate-monotonic ordering: shortest period first. std::stable_sort keeps
      * the criticality-based tie-break already encoded in the insertion order

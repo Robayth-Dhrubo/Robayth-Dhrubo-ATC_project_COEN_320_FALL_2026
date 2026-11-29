@@ -261,9 +261,15 @@ int receiveOn(int chid, void* msg, std::size_t bytes, int timeout_ms,
         bool havePulse = false, haveListen = false;
         {
             std::lock_guard<std::mutex> lk(ch->mtx);
-            if (ch->pulse_r >= 0) { pfds.push_back({ch->pulse_r, POLLIN, 0}); havePulse = true; }
+            if (ch->pulse_r >= 0) {
+                pfds.push_back({ch->pulse_r, POLLIN, 0});
+                havePulse = true;
+            }
             if (!pulseOnly) {
-                if (ch->listen_fd >= 0) { pfds.push_back({ch->listen_fd, POLLIN, 0}); haveListen = true; }
+                if (ch->listen_fd >= 0) {
+                    pfds.push_back({ch->listen_fd, POLLIN, 0});
+                    haveListen = true;
+                }
                 clientSnapshot = ch->clients;
                 for (int fd : clientSnapshot) pfds.push_back({fd, POLLIN, 0});
             }

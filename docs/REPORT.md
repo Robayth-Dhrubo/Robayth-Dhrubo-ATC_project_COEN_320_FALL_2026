@@ -584,7 +584,7 @@ rather than printing output for a human to inspect. It exits non-zero on any
 failure, so it works as a regression gate.
 
 ```
-passed: 63   failed: 0
+passed: 64   failed: 0
 ```
 
 The checks cover, per scenario: shared-memory creation, radar channel

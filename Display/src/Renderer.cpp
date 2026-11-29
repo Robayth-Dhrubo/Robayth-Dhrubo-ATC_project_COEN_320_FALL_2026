@@ -167,7 +167,10 @@ std::string Renderer::planView(const FrameData& f) const
     for (const auto& t : f.tracks) {
         for (const auto& p : t.trail) {
             const int r = toRow(p.second), c = toCol(p.first);
-            if (cell[r][c] == ' ' || lvl[r][c] == -2) { cell[r][c] = ascii_ ? ':' : '.'; lvl[r][c] = -2; }
+            if (cell[r][c] == ' ' || lvl[r][c] == -2) {
+                cell[r][c] = ascii_ ? ':' : '.';
+                lvl[r][c]  = -2;
+            }
         }
     }
 
@@ -257,13 +260,17 @@ std::string Renderer::profileView(const FrameData& f) const
         std::string label;
         if (r == 0)                  label = "FL" + std::to_string(AIRSPACE_Z_MAX / 100);
         else if (r == PROFILE_H - 1) label = "FL" + std::to_string(AIRSPACE_Z_MIN / 100);
-        else if (r == PROFILE_H / 2) label = "FL" + std::to_string((AIRSPACE_Z_MIN + AIRSPACE_Z_MAX) / 200);
+        else if (r == PROFILE_H / 2)
+            label = "FL" + std::to_string((AIRSPACE_Z_MIN + AIRSPACE_Z_MAX) / 200);
 
         os << dim() << padTo(label, LABEL_W - 1) << reset() << vt;
         for (int c = 0; c < PLAN_W; ++c) {
             const int l = lvl[r][c];
             if (cell[r][c] == ' ') { os << ' '; continue; }
-            if (l == -2)           { os << dim() << (ascii_ ? "." : "·") << reset(); continue; }
+            if (l == -2) {
+                os << dim() << (ascii_ ? "." : "·") << reset();
+                continue;
+            }
             os << colour(static_cast<AlertLevel>(std::max(0, l))) << cell[r][c] << reset();
         }
         os << vt << "\n";
@@ -339,7 +346,8 @@ std::string Renderer::flightList(const FrameData& f) const
         a1 << " " << bold() << padTo("AUGMENTED INFO", FLIST_W - 1) << reset();
         rows.push_back(a1.str());
         std::string s = f.augmented;
-        if (static_cast<int>(s.size()) > FLIST_W - 2) s = s.substr(0, static_cast<std::size_t>(FLIST_W) - 2);
+        if (static_cast<int>(s.size()) > FLIST_W - 2)
+            s = s.substr(0, static_cast<std::size_t>(FLIST_W) - 2);
         a2 << " " << (ascii_ ? "" : "\x1b[96m") << padTo(s, FLIST_W - 1) << reset();
         rows.push_back(a2.str());
     }

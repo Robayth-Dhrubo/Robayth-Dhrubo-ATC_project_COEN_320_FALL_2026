@@ -21,6 +21,7 @@
 #      make rma        rate-monotonic feasibility analysis
 #      make qnxcheck   type-check the QNX code paths without a QNX machine
 #      make projcheck  validate the Momentics .cproject files
+#      make stylecheck check source formatting invariants
 #      make clean
 # ===========================================================================
 
@@ -46,7 +47,7 @@ DISP_SRC   := Display/src/main.cpp Display/src/Display.cpp \
 
 BINS := $(BUILD)/Lab4_ATC $(BUILD)/ATC_Computer $(BUILD)/Display $(BUILD)/rma
 
-.PHONY: all clean run demo test rma qnxcheck projcheck dirs sync
+.PHONY: all clean run demo test rma qnxcheck projcheck stylecheck dirs sync
 
 all: dirs $(BINS)
 
@@ -101,6 +102,11 @@ qnxcheck:
 # a project that imports but will not build, discovered only on the target.
 projcheck:
 	@python3 tools/check_cproject.py
+
+# Not a clang-format run; see the note at the top of tools/check_style.sh for
+# why a mechanical reformat was rejected.
+stylecheck:
+	@./tools/check_style.sh
 
 clean:
 	rm -rf $(BUILD) logs

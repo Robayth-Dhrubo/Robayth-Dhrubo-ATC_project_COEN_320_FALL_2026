@@ -221,7 +221,7 @@ reported and skipped rather than silently corrupting the run.
 
 ## Verification
 
-`make test` runs seven scenarios and asserts on the outcome of each — 63 checks
+`make test` runs seven scenarios and asserts on the outcome of each — 64 checks
 in total, covering shared-memory creation, channel registration, handoffs,
 rendering, the three collision cases, the operator console round trip, command
 logging, the 30-second airspace history, the QNX call-site signature check,
@@ -230,6 +230,19 @@ the Momentics project files, and rate-monotonic feasibility. See
 overload behaviour and the schedulability analysis.
 
 ---
+
+## Code style
+
+Four-space indentation, no tabs, braces on the next line for functions and on
+the same line for control statements, and nothing wider than 95 columns so a
+printed listing never wraps. `make stylecheck` enforces those invariants.
+
+There is deliberately no `clang-format` configuration. The sources use column
+alignment a general-purpose formatter cannot model -- aligned trailing comments
+on member initialiser lists, aligned assignments across consecutive statements,
+and short guard bodies kept on one line because they express a single idea.
+Running `clang-format` over the tree was tried and measurably degraded it, so
+the check verifies the objective invariants and leaves judgement alone.
 
 ## Submitting
 

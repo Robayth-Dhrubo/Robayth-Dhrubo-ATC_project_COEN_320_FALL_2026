@@ -217,6 +217,13 @@ else
     check "QNX code paths type-check against real Neutrino signatures" no
 fi
 
+# Source formatting invariants.
+if ./tools/check_style.sh > logs/stylecheck.txt 2>&1; then
+    check "source formatting (tabs, whitespace, line width)" ok
+else
+    check "source formatting (tabs, whitespace, line width)" no
+fi
+
 # The Momentics project files must stay valid for both required architectures.
 if python3 tools/check_cproject.py > logs/projcheck.txt 2>&1; then
     check "Momentics .cproject valid for aarch64le and x86_64" ok
