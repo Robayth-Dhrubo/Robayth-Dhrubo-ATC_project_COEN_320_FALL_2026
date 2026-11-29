@@ -221,7 +221,7 @@ reported and skipped rather than silently corrupting the run.
 
 ## Verification
 
-`make test` runs seven scenarios and asserts on the outcome of each — 64 checks
+`make test` runs seven scenarios and asserts on the outcome of each — 66 checks
 in total, covering shared-memory creation, channel registration, handoffs,
 rendering, the three collision cases, the operator console round trip, command
 logging, the 30-second airspace history, the QNX call-site signature check,

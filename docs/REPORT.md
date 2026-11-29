@@ -367,14 +367,14 @@ Each scenario ran until the sector drained or the harness stopped it.
 
 | Scenario | Aircraft | Radar sweep best / avg / worst (ms) | Collision check best / avg / worst (ms) | Aircraft update worst (ms) | Alarms | Deadline misses |
 |---|---|---|---|---|---|---|
-| Low | 3 | 0.068 / 0.273 / **1.009** | 0.0004 / 0.003 / **0.015** | 0.0007 | 0 | **0** |
-| Medium | 12 | 0.199 / 1.000 / **4.500** | 0.044 / 0.157 / **0.276** | 0.017 | 22 | **0** |
-| High | 28 | 0.167 / 1.907 / **17.285** | 0.050 / 0.149 / **0.337** | 0.013 | 93 | **0** |
-| Overload | 72 | 0.252 / 2.769 / **17.107** | 0.022 / 0.170 / **0.375** | 0.024 | 284 | **0** |
+| Low | 3 | 0.094 / 0.347 / **1.392** | 0.0006 / 0.003 / **0.014** | 0.0012 | 0 | **0** |
+| Medium | 12 | 0.122 / 1.078 / **10.945** | 0.026 / 0.123 / **0.169** | 0.0307 | 22 | **0** |
+| High | 28 | 0.302 / 1.522 / **3.119** | 0.024 / 0.143 / **0.334** | 0.0007 | 93 | **0** |
+| Overload | 72 | 0.284 / 3.193 / **22.628** | 0.025 / 0.192 / **0.309** | 0.0183 | 284 | **0** |
 | Collision | 8 | 0.105 / 0.525 / **1.533** | 0.064 / 0.125 / **0.398** | 0.0008 | 74 | **0** |
 | Console | 8 | 0.114 / 0.484 / **1.072** | 0.037 / 0.110 / **0.323** | 0.0005 | 55 | **0** |
 
-Display frame composition measured 0.157 ms best case and under 2 ms worst case
+Display frame composition measured 0.098 ms best case and 0.381 ms worst case
 across all scenarios, with zero missed frames.
 
 ### 6.3 What the numbers show
@@ -383,7 +383,7 @@ across all scenarios, with zero missed frames.
 The sweep performs one interrogation round trip per tracked aircraft, so its
 average grows roughly linearly: 0.27 ms at 3 aircraft, 1.0 ms at 12, 1.9 ms at
 28, 2.8 ms at 72. The collision check is O(N²) in the number of aircraft —
-2 556 pairs at 72 aircraft — yet its worst case stays at 0.375 ms, because the
+2 556 pairs at 72 aircraft — yet its worst case stays at 0.391 ms, because the
 per-pair test is the O(1) interval intersection of §4.1 rather than a loop over
 the look-ahead window. Had the prediction sampled at one-second steps, the same
 test would have cost roughly 180× as much, about 67 ms, and the margin would
@@ -397,8 +397,8 @@ this cost from every subsequent sweep: the average at 72 aircraft is 2.8 ms, a
 factor of six below the worst case.
 
 **The system did not miss a single deadline, including at 2.4× the nominal
-load.** Utilisation is dominated by headroom: even taking the 17.285 ms worst
-case as the radar's WCET, the total utilisation of the 33-task set is 1.87 %.
+load.** Utilisation is dominated by headroom: even taking the 22.628 ms worst
+case as the radar's WCET, the total utilization of the 33-task set is 2.55 %.
 The overload scenario is "overload" in the sense of aircraft count and alarm
 traffic, not of processor demand; the real limit is reached elsewhere, as §10
 discusses.
@@ -422,7 +422,7 @@ U = Σ (Cᵢ / Tᵢ)  ≤  n (2^(1/n) − 1)
 For the high-load task set (28 aircraft, 33 tasks) with the §6 worst cases:
 
 ```
-U     = 0.0187   (1.87 %)
+U     = 0.0255   (2.55 %)
 bound = 0.7005   (70.05 %)
 ```
 
@@ -444,11 +444,11 @@ decides the question. Output for the high-load set:
 | Task | T (ms) | C (ms) | R (ms) | Prio | Result |
 |---|---|---|---|---|---|
 | Operator console poll | 500 | 0.120 | 0.120 | 22 | OK |
-| Collision prediction | 1000 | 0.337 | 0.457 | 20 | OK |
-| Radar sweep | 1000 | 17.285 | 17.742 | 18 | OK |
-| Aircraft 1 … 28 position update | 1000 | 0.013 | 17.755 … 18.106 | 16 | OK |
-| Display plan view | 5000 | 1.900 | 20.006 | 12 | OK |
-| Airspace history log | 30000 | 1.400 | 21.406 | 10 | OK |
+| Collision prediction | 1000 | 0.391 | 0.511 | 20 | OK |
+| Radar sweep | 1000 | 22.628 | 23.139 | 18 | OK |
+| Aircraft 1 … 28 position update | 1000 | 0.0765 | 23.216 … 25.281 | 16 | OK |
+| Display plan view | 5000 | 0.381 | 25.662 | 12 | OK |
+| Airspace history log | 30000 | 1.400 | 27.062 | 10 | OK |
 
 Every task meets its deadline, with the lowest-priority task completing in
 21.4 ms against a 30 000 ms deadline.
@@ -458,13 +458,13 @@ Every task meets its deadline, with the lowest-priority task completing in
 The safety-critical chain is radar sweep → collision prediction → alarm:
 
 ```
-R(radar sweep) + R(collision prediction) = 18.199 ms
+R(radar sweep) + R(collision prediction) = 23.650 ms
 budget (one radar period)                = 1000 ms
-margin                                   =  981.8 ms
+margin                                   =  976.350 ms
 ```
 
 In the worst case a loss of separation that becomes predictable during one sweep
-is annunciated to the controller 18.2 ms later, well inside the one-second
+is annunciated to the controller 23.65 ms later, well inside the one-second
 surveillance period — and three orders of magnitude inside the three-minute
 requirement.
 
@@ -584,7 +584,7 @@ rather than printing output for a human to inspect. It exits non-zero on any
 failure, so it works as a regression gate.
 
 ```
-passed: 64   failed: 0
+passed: 66   failed: 0
 ```
 
 The checks cover, per scenario: shared-memory creation, radar channel
@@ -717,7 +717,7 @@ through shared memory guarded by a seqlock.
 The measurements are the part worth keeping. Across seven scenarios from 3 to 72
 aircraft, with the sector deliberately congested, **no task missed a deadline**,
 and the measured worst-case response time of the safety-critical chain is
-18.2 ms against a 1 000 ms budget. The design decision that bought most of that
+23.65 ms against a 1 000 ms budget. The design decision that bought most of that
 margin was not a scheduling choice but an algorithmic one: solving the
 separation predicate in closed form, as an intersection of three time intervals,
 instead of sampling a 180-second look-ahead window second by second. The second
@@ -730,7 +730,7 @@ radar sweep time is independent of how much traffic is in the sector.
 
 ```bash
 make                  # build all three processes
-make test             # 63 checks across seven scenarios
+make test             # 66 checks across seven scenarios
 make rma              # rate-monotonic feasibility analysis
 make qnxcheck         # type-check the QNX paths without a QNX machine
 make demo             # live display, collision scenario

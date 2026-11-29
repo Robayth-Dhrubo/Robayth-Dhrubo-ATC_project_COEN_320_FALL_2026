@@ -74,7 +74,18 @@ void OperatorConsole::printHelp() const
 bool OperatorConsole::dispatch(const Message_inter_process& msg, int& reply)
 {
     if (computerConn == -1) {
-        computerConn = name_open(ATC_COMPUTER_CHANNEL, 0);
+        /* Retry, for the same reason the aircraft retries its connection to
+         * the radar. The console thread and the thread that registers the
+         * operator channel are started back to back, and stdin may already
+         * hold a queued command, so the first dispatch can arrive before
+         * name_attach() has completed. Trying once and giving up silently
+         * dropped every command typed or piped in during the first few
+         * milliseconds of a run. */
+        for (int attempt = 0; attempt < 50; ++attempt) {
+            computerConn = name_open(ATC_COMPUTER_CHANNEL, 0);
+            if (computerConn != -1) break;
+            usleep(100000);                    /* 100 ms between attempts   */
+        }
         if (computerConn == -1) {
             std::cerr << "OperatorConsole: computer system unreachable: "
                       << std::strerror(errno) << "\n";

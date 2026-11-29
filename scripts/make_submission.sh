@@ -23,15 +23,15 @@ echo "building the submission package..."
 
 # 1. the report. report-latex/report.tex is the SUBMITTED report: it carries
 #    the title page, the student declaration and the figures. docs/REPORT.md is
-#    the repository's readable copy of the same material. Both are rebuilt here
-#    so neither can lag behind an edit.
+#    the repository's readable copy of the same material, and is not what gets
+#    submitted, so only the LaTeX report is rebuilt here. tools/check_numbers.sh
+#    below is what keeps the two from disagreeing.
 make --no-print-directory -C report-latex
-cp report-latex/report.pdf submission/COEN320_ATC_Report.pdf
-python3 tools/make_report_pdf.py > /dev/null &&     mv submission/COEN320_ATC_Report.pdf /tmp/_md_report.pdf 2>/dev/null || true
 cp report-latex/report.pdf submission/COEN320_ATC_Report.pdf
 
 # 2. the project files must be valid for both required architectures
 python3 tools/check_cproject.py
+./tools/check_numbers.sh
 
 # 3. the QNX code paths must still type-check
 make --no-print-directory qnxcheck

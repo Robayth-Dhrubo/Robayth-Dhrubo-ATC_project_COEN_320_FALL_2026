@@ -199,6 +199,16 @@ for sc in "${SCENARIOS[@]}"; do
                    [[ -s "$ol" ]] \
                        && check "console: operator commands logged to file" ok \
                        || check "console: operator commands logged to file" no
+                   # Every command must be accepted, not merely logged. The
+                   # earlier version of this scenario passed while the console
+                   # was silently dropping commands issued in the first few
+                   # milliseconds of a run, because it only checked that the
+                   # log file was non-empty and that one later command worked.
+                   if grep -q "FAILED" "$ol"; then
+                       check "console: no command rejected ($(grep -c FAILED "$ol") failed)" no
+                   else
+                       check "console: no command rejected" ok
+                   fi
                    sl="logs/test_console/surveillance.log"
                    grep -qE 'order accepted' "$sl" \
                        && check "console: aircraft applied the order" ok \
@@ -231,6 +241,13 @@ else
     check "Momentics .cproject valid for aarch64le and x86_64" no
 fi
 
+# The documents must quote the figures the tool actually computes.
+if ./tools/check_numbers.sh > logs/numbercheck.txt 2>&1; then
+    check "report figures agree with tools/rma" ok
+else
+    check "report figures agree with tools/rma" no
+fi
+
 # Rate-monotonic feasibility must hold for the measured task set.
 if ./build/rma > logs/rma.txt 2>&1; then
     check "rate-monotonic feasibility (28 aircraft)" ok
@@ -244,4 +261,17 @@ for r in "${RESULTS[@]}"; do echo "  $r"; done
 echo
 echo "  ${GRN}passed: $PASS${RST}   ${RED}failed: $FAIL${RST}"
 echo "  logs under logs/"
+
+# The report, its readable copy and the README all quote this total. They drifted
+# apart once already (64, 63 and 64 against an actual 66) because nothing checked
+# them, so the suite now reports its own count back at the documents.
+total=$((PASS + FAIL))
+for f in report-latex/report.tex docs/REPORT.md README.md; do
+    if grep -qE '(passed: |— )[0-9]+( checks)?' "$f" \
+       && ! grep -qE "(passed: ${total}([^0-9]|$)|${total} checks)" "$f"; then
+        echo "  ${RED}STALE COUNT${RST}: $f does not say ${total} checks"
+        FAIL=$((FAIL + 1))
+    fi
+done
+
 [[ $FAIL -eq 0 ]] || exit 1

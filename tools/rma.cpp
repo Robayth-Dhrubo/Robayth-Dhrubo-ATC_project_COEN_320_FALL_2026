@@ -84,13 +84,18 @@ int main(int argc, char** argv)
     /* Defaults are the worst-case execution times measured on the QNX target
      * under the HIGH LOAD scenario; see docs/REPORT.md. Override any of them
      * to re-run the analysis against your own measurements. */
+    /* Worst value observed for each task across all scenarios of one
+     * scripts/run_tests.sh session, which is the pessimistic choice and the
+     * right one for a feasibility argument. The radar figure comes from the
+     * overload run, where a burst of arrivals forces a connection setup per
+     * new track on a single sweep. */
     int    nAircraft = 28;
-    double cRadar    = 17.285;   /* measured, HIGH LOAD, 28 aircraft */
-    double cComputer =  0.337;
-    double cDisplay  =  1.900;
-    double cOperator =  0.120;
-    double cHistory  =  1.400;
-    double cAircraft =  0.013;
+    double cRadar    = 22.6284;
+    double cComputer =  0.3908;
+    double cDisplay  =  0.3812;
+    double cOperator =  0.1200;
+    double cHistory  =  1.4000;
+    double cAircraft =  0.0765;
 
     for (int i = 1; i < argc; ++i) {
         const char* a = argv[i];

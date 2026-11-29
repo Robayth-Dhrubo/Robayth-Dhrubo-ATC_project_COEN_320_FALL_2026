@@ -1,0 +1,22 @@
+# Timing figures that this project has superseded. check_numbers.sh fails if any
+# of them still appears in the report, its readable copy or the schedulability
+# note, because a stale figure left behind in one sentence is invisible to a
+# check that only confirms the current numbers appear somewhere in the file.
+# That is exactly how the abstract kept claiming 1.87 % after every table had
+# moved to 2.55 %.
+#
+# When you re-measure on QNX: update the defaults in tools/rma.cpp, update the
+# figures each document quotes, then add the values you just replaced here.
+# One value per line; blank lines and # comments are ignored.
+17.285
+17.742
+18.199
+0.0187
+981.8
+20.006
+21.406
+1.907
+2.769
+17.107
+1.87\,\%
+18.2\,ms
