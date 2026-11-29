@@ -33,7 +33,7 @@ This report covers the airspace model (§2), the software architecture (§3), th
 collision prediction algorithm (§4), the real-time design (§5), the measured
 execution times and the load tests (§6), the rate-monotonic feasibility analysis
 (§7), the defects found in the supplied template and how they were corrected
-(§8), verification (§9), limitations (§10) and team contributions (§11).
+(§8), verification (§9), limitations (§10) and contributions (§11).
 
 ---
 
@@ -650,35 +650,53 @@ section 10 is explicit that measurements must come from the target.
 
 ---
 
-## 11. Team contributions
+## 11. Contributions
 
-> **To be completed before submission.** The grading scheme requires "the
-> contributions made by each member of the team"; fill in the table with the
-> actual division of work.
+This project was carried out individually by Robayth Shahrin, so the division
+of work the grading scheme asks about is a division across the system rather
+than across people. The five areas below correspond to the structure of the
+source tree, and the whole of each was designed, implemented, debugged and
+tested by me.
 
-| Member | Student ID | Contribution |
-|---|---|---|
-| Robayth Shahrin | *(fill in)* | *(fill in)* |
-| *(member 2)* | | |
-| *(member 3)* | | |
-| *(member 4)* | | |
+The **aircraft and surveillance** layer — `Aircraft.{h,cpp}`, `Radar.{h,cpp}`
+and `AirTrafficControl.{h,cpp}` — covers lab tasks 0 to 7 and 2.1 to 2.2: the
+periodic aircraft task, the SSR transponder thread, the radar sweep and the
+seqlock writer that publishes the shared airspace picture. The architectural
+decision here was giving each aircraft a transponder of its own (§3.2), without
+which the radar sweep time grows with the traffic load.
 
-Suggested breakdown matching the structure of the code, to adapt as needed:
+The **computer system** — `ComputerSystem.{h,cpp}`, lab tasks 3.1 to 3.5 —
+contains the collision predictor, the alarm path to the display and the 30-second
+history logger. Solving the separation predicate in closed form as an
+intersection of three time intervals (§4.1) is the piece of this project I would
+point to first: it is exact where a sampled look-ahead is not, and it is what
+keeps the prediction cost flat as the sector fills.
 
-- **Aircraft and surveillance** — `Aircraft.{h,cpp}`, `Radar.{h,cpp}`,
-  `AirTrafficControl.{h,cpp}`: the periodic aircraft task, the SSR transponder,
-  the radar sweep and the shared-memory writer (lab tasks 0–7, 2.1, 2.2).
-- **Computer system** — `ComputerSystem.{h,cpp}`: the interval-intersection
-  collision predictor, the alarm path and the history logger (lab tasks 3.1–3.5).
-- **Operator console and communications** — `OperatorConsole.{h,cpp}`,
-  `CommunicationsSystem.{h,cpp}`: command parsing, command logging and order
-  delivery (lab task 4).
-- **Display** — `Display.{h,cpp}`, `Renderer.{h,cpp}`: the plan view, the
-  vertical profile, the flight list and the alarm annunciator.
-- **Real-time analysis and verification** — `tools/rma.cpp`,
-  `scripts/run_tests.sh`, the execution-time instrumentation and this report.
+The **operator console and communication system** — `OperatorConsole.{h,cpp}`
+and `CommunicationsSystem.{h,cpp}`, lab task 4 — handle command parsing,
+the command log, and delivery of orders to aircraft, with the queue that keeps
+a blocking send out of the collision predictor's execution time (§5.4).
 
----
+The **display** — `Display.{h,cpp}` and `Renderer.{h,cpp}` — is the plan view,
+the vertical profile, the flight list and the alarm annunciator, composed in
+memory and emitted as one write per frame.
+
+The **real-time analysis and verification** work — `tools/rma.cpp`,
+`tools/check_cproject.py`, `scripts/run_tests.sh`, the execution-time
+instrumentation in `ATCTimer` and this report — produced the measurements in §6
+and the feasibility argument in §7.
+
+Two things are worth recording about how that work actually went, since a
+contribution statement that only lists finished components is not very
+informative. The first is that a substantial part of the effort went into
+finding and correcting defects in the supplied template rather than into new
+code; §8 lists ten, of which the dangling pointer in the position reply and the
+channel teardown race were genuine memory-safety bugs that happened to appear
+to work. The second is that the verification suite caught two cases of my own
+work passing vacuously — a 30-second history logger that no scenario ran long
+enough to exercise, and a first version of the QNX signature check that could
+not fail — and both were fixed by making the check capable of failing and then
+confirming that it does.
 
 ## 12. Conclusion
 
