@@ -691,7 +691,7 @@ rate-monotonic priorities, uses QNX message passing between aircraft and radar
 and between the computer system and the display, and shares the radar picture
 through shared memory guarded by a seqlock.
 
-The measurements are the part worth keeping. Across six scenarios from 3 to 72
+The measurements are the part worth keeping. Across seven scenarios from 3 to 72
 aircraft, with the sector deliberately congested, **no task missed a deadline**,
 and the measured worst-case response time of the safety-critical chain is
 18.2 ms against a 1 000 ms budget. The design decision that bought most of that
@@ -707,8 +707,9 @@ radar sweep time is independent of how much traffic is in the sector.
 
 ```bash
 make                  # build all three processes
-make test             # 51 checks across six scenarios
+make test             # 62 checks across seven scenarios
 make rma              # rate-monotonic feasibility analysis
+make qnxcheck         # type-check the QNX paths without a QNX machine
 make demo             # live display, collision scenario
 
 # a specific scenario, with an interactive operator console
