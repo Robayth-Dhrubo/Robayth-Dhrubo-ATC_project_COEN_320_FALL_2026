@@ -1,37 +1,41 @@
-
-# (kept out of git so a stale PDF can never ship in place of the real report)
-# LaTeX build artefacts (report.pdf is rebuilt by make -C report-latex)
-# QNX Momentics managed-build output
-# editors / OS
 # host build output
-# runtime artefacts
-# submission package: derived output, rebuilt by scripts/make_submission.sh
-*-coverage/
-*-debug/
-*-profile/
-*-release/
-*.a
-*.d
-*.o
-*.so
-*.sock
-*.swp
-*~
-.DS_Store
-.idea/
-.settings/
-.vscode/
-__pycache__/
-airspace_history.log
-build-*/
 build/
-core
-core.*
+build-*/
 logs/
-operator_commands.log
+
+# QNX Momentics managed-build output
+*-debug/
+*-release/
+*-profile/
+*-coverage/
+.settings/
+*.o
+*.d
+*.so
+*.a
+
+# LaTeX build artefacts (report.pdf is rebuilt by: make -C report-latex)
 report-latex/*.aux
 report-latex/*.log
 report-latex/*.out
 report-latex/*.toc
 report-latex/report.pdf
+
+# submission package: derived output, rebuilt by scripts/make_submission.sh
+# (kept out of git so a stale PDF can never ship in place of the real report)
 submission/
+
+# runtime artefacts
+airspace_history.log
+operator_commands.log
+*.sock
+core
+core.*
+
+# editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+__pycache__/
