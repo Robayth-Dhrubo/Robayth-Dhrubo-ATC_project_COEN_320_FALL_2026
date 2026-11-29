@@ -4,7 +4,7 @@
 
 all: report.pdf
 
-report.pdf: report.tex
+report.pdf: report.tex sample_frame.txt
 	pdflatex -interaction=nonstopmode -halt-on-error report.tex > /dev/null
 	pdflatex -interaction=nonstopmode report.tex > /dev/null
 	pdflatex -interaction=nonstopmode report.tex > /dev/null

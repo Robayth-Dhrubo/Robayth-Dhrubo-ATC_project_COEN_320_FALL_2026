@@ -1,0 +1,42 @@
++--------------------------------------------------------------------------------------------------+
+| EN-ROUTE ATC  *  SECTOR 100000x100000x[15000..40000]   T+00:00:30   SWEEP 31                     |
+| TRAFFIC 8   IN 8   OUT 0   ALARMS 2   LOOK-AHEAD n=180s   SEP 3000/1000                   [LIVE] |
++--------------------------------------------------------------------------------------------------+
+ PLAN VIEW  x ->, y ^
++--------------------------------------------------------+
+|.       .       .       .       .       .       .       | FLIGHT LIST                              
+|                                                        |   #   ID      X        Y     FL   GS  ST 
+|                                                        |  1  1      56000    50000   300  200 LOSS
+|             4                                          |  2  2      56000    50000   305  200 LOSS
+|.       .       .       .       .       .       .       |  5  5      36250    60000   220  250 WARN
+|                                                        |  6  6      42500    61000   245  100 WARN
+|                                                        |  3  3      24500    16000   200  250 OK  
+|                   :5  X:                               |  4  4      24500    84000   340  250 OK  
+|.       .       .       .       .       .       .       |  7  7      17000    50000   180  600 OK  
+|       ::7                    :2                        |  8  8      90000    30000   380  500 OK  
+|                                                        |                                          
+|                                                        |                                          
+|.       .       .       .       .       .       .       |                                          
+|                                                  8:    |                                          
+|                                                        |                                          
+|             3                                          |                                          
+|.       .       .       .       .       .       .       |                                          
+|                                                        |                                          
+|                                                        |                                          
++--------------------------------------------------------+
+ VERTICAL PROFILE  x ->, z ^
+FL400 |.       .       .       .       .       .       . 8     |
+      |.       .    4  .       .       .       .       .       |
+      |.       .       .       .      2.       .       .       |
+FL275 |.       .       .       .       .       .       .       |
+      |.       .       .   5  6.       .       .       .       |
+      |.       .7   3  .       .       .       .       .       |
+FL150 |.       .       .       .       .       .       .       |
+ *** SEPARATION LOST: Aircraft 1 and 2  at onset h=0 v=500 (minima 3000/1000) ***
+ *** COLLISION WARNING: Aircraft 5 and 6 in 25 s  at onset h=2500 v=1000 (minima 3000/1000) ***
+ EVENTS
+   T+24      AC6    ENTERED sector (handoff from TRACON)
+   T+24      AC7    ENTERED sector (handoff from TRACON)
+   T+24      AC8    ENTERED sector (handoff from TRACON)
+   ALARM  AC5 / AC6 predicted to lose separation in 30 s
+   ALARM  separation LOST between AC1 and AC2

@@ -26,6 +26,9 @@
 % are dense with unhyphenatable \texttt{} identifiers.
 \setlength{\emergencystretch}{3em}
 \usepackage{tikz}
+\usepackage{fancyvrb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
 \usetikzlibrary{shapes, arrows.meta, positioning, fit, backgrounds, shadows, calc}
 
 % -----------------------------------------------------------------------------
@@ -197,6 +200,54 @@ The regulatory requirement is that an aircraft must keep at least $1000$ units v
 \label{eq:violation}
     \mathrm{violation}(t) \;\equiv\; |\Delta x(t)| < 3000 \;\wedge\; |\Delta y(t)| < 3000 \;\wedge\; |\Delta z(t)| < 1000
 \end{equation}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.0]
+        % the sector, seen in elevation
+        \fill[blue!4] (0,0) rectangle (11,4.6);
+        \draw[thick, draw=blue!50!black] (0,0) rectangle (11,4.6);
+        \node[anchor=west, font=\footnotesize] at (0.1,5.0)
+             {Sector ceiling, $z = 40\,000$};
+        \node[anchor=west, font=\footnotesize] at (0.1,-0.45)
+             {Sector floor, $z = 15\,000$ (ground level $+\,15\,000$\,ft)};
+        \draw[<->, thick] (11.6,0) -- (11.6,4.6)
+             node[midway, right, font=\footnotesize, align=left] {$25\,000$\\units};
+
+        % protected volume around the reference aircraft
+        \fill[red!8] (3.6,1.6) rectangle (6.4,2.8);
+        \draw[dashed, draw=red!60!black, thick] (3.6,1.6) rectangle (6.4,2.8);
+
+        % reference aircraft
+        \fill (5.0,2.2) circle (2.4pt);
+        \node[font=\footnotesize, anchor=east] at (4.85,2.2) {aircraft};
+
+        % intruder inside the protected volume
+        \fill[red!70!black] (6.0,2.6) circle (2.4pt);
+        \draw[thin, draw=red!60!black] (6.0,2.6) -- (7.4,3.5);
+        \node[font=\footnotesize, anchor=west, text=red!60!black] at (7.4,3.5)
+             {intruder: separation lost};
+
+        % intruder that is legally separated
+        \fill[green!45!black] (9.2,1.0) circle (2.4pt);
+        \draw[thin, draw=green!40!black] (9.2,1.0) -- (8.3,0.45);
+        \node[font=\footnotesize, anchor=east, text=green!35!black] at (8.3,0.45)
+             {legally separated};
+
+        % the two minima
+        \draw[<->] (3.6,1.25) -- (6.4,1.25)
+             node[midway, fill=blue!4, inner sep=1.5pt, font=\footnotesize]
+             {$\pm 3000$ horizontal};
+        \draw[<->] (6.75,1.6) -- (6.75,2.8)
+             node[midway, right, font=\footnotesize] {$\pm 1000$ vertical};
+    \end{tikzpicture}
+    \caption{The controlled sector in elevation, with the protected volume around one
+    aircraft. Separation is lost only for an intruder inside the dashed box -- that is,
+    only when the horizontal \emph{and} the vertical minimum are breached at the same
+    instant. The aircraft on the right is far outside the box horizontally and is
+    legally separated however close its flight level.}
+    \label{fig:sepbox}
+\end{figure}
 
 It is a \textbf{conjunction}, not a disjunction. Two aircraft directly above one another but $20{,}000$ units apart horizontally are legally separated, and so are two at the same position but $5000$\,ft apart vertically. A detector that ORed the axes together, or ignored altitude, would flood the controller with false alarms --- and an alarm that cries wolf is worse than no alarm, because the controller learns to ignore it.
 
@@ -523,6 +574,52 @@ Because the violation predicate is a conjunction of three such conditions, the t
     [t_{\mathrm{lo}}, t_{\mathrm{hi}}] = [0, n] \cap \mathcal{W}(p_x,v_x,3000) \cap \mathcal{W}(p_y,v_y,3000) \cap \mathcal{W}(p_z,v_z,1000)
 \end{equation}
 
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[xscale=0.058, yscale=1.0]
+        \def\tmax{200}
+
+        % --- the three axis windows, well separated vertically -------------
+        % z
+        \draw[fill=blue!22, draw=blue!50!black] (50,3.3) rectangle (83.3,3.8);
+        \node[anchor=east, font=\footnotesize] at (-6,3.55) {$z$ window};
+        \node[font=\scriptsize, anchor=south] at (66.6,3.85) {$(50.0,\ 83.3)$};
+
+        % y
+        \draw[fill=blue!22, draw=blue!50!black] (0,2.3) rectangle (\tmax,2.8);
+        \node[anchor=east, font=\footnotesize] at (-6,2.55) {$y$ window};
+        \node[font=\scriptsize, fill=blue!22, inner sep=1pt] at (100,2.55) {all $t$};
+
+        % x
+        \draw[fill=blue!22, draw=blue!50!black] (34.3,1.3) rectangle (51.4,1.8);
+        \node[anchor=east, font=\footnotesize] at (-6,1.55) {$x$ window};
+        \node[font=\scriptsize, anchor=south] at (42.8,1.85) {$(34.3,\ 51.4)$};
+
+        % --- intersection ---------------------------------------------------
+        \draw[fill=red!55, draw=red!60!black] (50,0.3) rectangle (51.4,0.8);
+        \node[anchor=east, font=\footnotesize] at (-6,0.55) {intersection};
+        \node[anchor=west, font=\scriptsize, text=red!55!black] at (58,0.55)
+             {separation lost from $t = 50.0$\,s};
+
+        % guide lines tying the intersection to its two binding edges
+        \draw[dashed, draw=red!60!black, thin] (50,0.8) -- (50,3.3);
+        \draw[dashed, draw=red!60!black, thin] (51.4,0.8) -- (51.4,1.3);
+
+        % --- axis, below everything -----------------------------------------
+        \draw[->, thick] (0,-0.25) -- (\tmax+14,-0.25)
+             node[right, font=\footnotesize] {$t$ (s)};
+        \foreach \t in {0,50,100,150,200}
+            \draw (\t,-0.17) -- (\t,-0.33) node[below, font=\scriptsize] {\t};
+    \end{tikzpicture}
+    \caption{Collision prediction for pair C of the demonstration scenario. Each axis
+    contributes an interval over which its own minimum is breached, and separation is
+    lost only on their intersection. The pair converges horizontally from $t = 34$\,s
+    but is still $4000$ units apart vertically, so nothing is violated until
+    $t = 50$\,s. A detector that checked only the horizontal plane would alarm
+    16 seconds early.}
+    \label{fig:intervals}
+\end{figure}
+
 If the intersection is non-empty, separation is lost at $t_{\mathrm{lo}}$; a window starting at or before $t=0$ means separation is already lost now.
 
 \begin{lstlisting}[language=C++, caption={Closed-form pairwise prediction (\texttt{ComputerSystem.cpp}).}]
@@ -580,6 +677,23 @@ A component given as \texttt{-} is left unchanged, so one axis can be retuned wi
 \subsection{Display}
 The display composes a complete frame in memory and emits it with one \texttt{write}, repositioning the cursor rather than clearing the screen. One atomic write per frame is what keeps the picture from tearing and the terminal from flickering. Each frame carries a plan view ($x$ across, $y$ up) with track history and predicted conflict points, a vertical profile ($x$ across, $z$ up) so altitude conflicts are visible, a flight list sorted worst-conflict-first, and an event and alarm feed. Colour encodes separation state only: cyan nominal, yellow advisory, orange within 60\,s, red separation lost, green newly handed off.
 
+Figure~\ref{fig:display} is a frame captured from a live run of the collision
+scenario, 32 seconds in. It is reproduced here in the display's \texttt{--ascii}
+mode, which turns off colour and box-drawing characters so the output can be
+written to a log file; on a terminal the same frame is in colour.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{\BVerbatimInput{sample_frame.txt}}
+    \caption{A live frame. Aircraft 1 and 2 have converged head-on at the same flight
+    level and are flagged \texttt{LOSS} in the flight list, in the plan view and in the
+    vertical profile. Aircraft 5 and 6 are \texttt{WARN} with 25 seconds to run, and
+    \texttt{X} marks where they are predicted to converge. Aircraft 3 and 4 cross in
+    plan view but sit $14\,000$ units apart vertically, so they stay nominal -- the
+    control case for the conjunction in Equation~\eqref{eq:violation}.}
+    \label{fig:display}
+\end{figure}
+
 % -----------------------------------------------------------------------------
 \section{Input File Format}
 
@@ -629,6 +743,45 @@ Console   & 8  & 0.114 / 0.484 / 1.072  & 0.037 / 0.110 / 0.323  & 0.0005 & 55  
 \caption{Execution times across six load conditions. Display frame composition measured 0.157\,ms best and under 2\,ms worst in every scenario, with no missed frames.}
 \label{tab:results}
 \end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[
+        width=0.82\textwidth, height=6.4cm,
+        xlabel={Aircraft in the sector},
+        ylabel={Execution time (ms)},
+        xmin=0, xmax=78, ymin=0,
+        legend pos=north west,
+        legend style={font=\footnotesize, draw=black!30},
+        grid=both, grid style={draw=black!10},
+        tick label style={font=\footnotesize},
+        label style={font=\footnotesize},
+    ]
+    \addplot[mark=*, thick, color=blue!60!black] coordinates {
+        (3,0.273) (8,0.525) (12,1.000) (28,1.907) (72,2.769)
+    };
+    \addlegendentry{radar sweep, average}
+
+    \addplot[mark=square*, thick, color=red!65!black] coordinates {
+        (3,0.003) (8,0.125) (12,0.157) (28,0.149) (72,0.170)
+    };
+    \addlegendentry{collision check, average}
+
+    \addplot[mark=triangle*, thick, dashed, color=red!65!black] coordinates {
+        (3,0.015) (8,0.398) (12,0.276) (28,0.337) (72,0.375)
+    };
+    \addlegendentry{collision check, worst case}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Execution time against traffic load. The radar sweep grows roughly
+    linearly, because it performs one interrogation round trip per tracked aircraft.
+    The collision check is $O(N^2)$ in pairs -- 2556 of them at 72 aircraft -- yet stays
+    flat, because the per-pair test is the $O(1)$ interval intersection rather than a
+    loop over the look-ahead window. Both remain three orders of magnitude inside the
+    1000\,ms period.}
+    \label{fig:scaling}
+\end{figure}
 
 \subsection{What the numbers show}
 

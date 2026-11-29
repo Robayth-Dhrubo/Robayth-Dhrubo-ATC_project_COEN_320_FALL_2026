@@ -60,7 +60,7 @@ cp Makefile README.md .gitignore "$STAGE/"
 cp submission/COEN320_ATC_Report.pdf "$STAGE/"
 # The report source travels with the submission.
 mkdir -p "$STAGE/report-latex"
-cp report-latex/report.tex report-latex/Makefile "$STAGE/report-latex/"
+cp report-latex/report.tex report-latex/Makefile    report-latex/sample_frame.txt "$STAGE/report-latex/"
 
 # Nothing built, nothing from a run.
 find "$STAGE" -name '*.o' -o -name '*.d' -o -name 'build' -type d \
