@@ -66,7 +66,7 @@ cp report-latex/report.tex report-latex/Makefile    report-latex/sample_frame.tx
 # Nothing built, nothing from a run.
 find "$STAGE" -name '*.o' -o -name '*.d' -o -name 'build' -type d \
      -o -name 'build-*' -type d -o -name '__pycache__' -type d \
-     | xargs -r rm -rf
+     | while IFS= read -r path; do rm -rf -- "$path"; done
 
 ( cd submission && zip -qr "$NAME.zip" "$NAME" )
 

@@ -20,3 +20,16 @@ jobs:
             brew install coreutils
           fi
       - run: make -j2 test
+  submission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install report dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-extra texlive-fonts-recommended texlive-pictures poppler-utils
+      - run: ./scripts/make_submission.sh

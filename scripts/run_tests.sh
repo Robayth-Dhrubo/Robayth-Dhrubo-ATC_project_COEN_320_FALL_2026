@@ -80,7 +80,8 @@ run_scenario() {
     local disp_pid=$!
 
     sleep "$secs"
-    wait "$disp_pid" 2>/dev/null
+    local display_status=0
+    wait "$disp_pid" 2>/dev/null || display_status=$?
 
     # SIGTERM, then WAIT: both processes install handlers that retire their
     # tasks and flush their logs. Killing them outright would discard the
@@ -117,7 +118,8 @@ run_scenario() {
     fi
 
     # No process may crash or leak an unhandled error.
-    if grep -qiE 'segmentation|assertion|terminate called|core dumped' "$sl" "$cl" "$dl"; then
+    if ((display_status != 0)) ||
+        grep -qiE 'segmentation|assertion|terminate called|core dumped' "$sl" "$cl" "$dl"; then
         check "$label: no crashes" no
     else
         check "$label: no crashes" ok
@@ -138,7 +140,7 @@ run_scenario() {
 
 # ===========================================================================
 SCENARIOS=("$@")
-if [[ ${#SCENARIOS[@]} -eq 0 ]]; then
+if (($# == 0)); then
     SCENARIOS=(low medium high overload collision console history)
 fi
 
@@ -275,13 +277,15 @@ echo "  logs under logs/"
 # The report, its readable copy and the README all quote this total. They drifted
 # apart once already (64, 63 and 64 against an actual 66) because nothing checked
 # them, so the suite now reports its own count back at the documents.
-total=$((PASS + FAIL))
-for f in report-latex/report.tex docs/REPORT.md README.md; do
-    if grep -qE '(passed: |— )[0-9]+( checks)?' "$f" \
-       && ! grep -qE "(passed: ${total}([^0-9]|$)|${total} checks)" "$f"; then
-        echo "  ${RED}STALE COUNT${RST}: $f does not say ${total} checks"
-        FAIL=$((FAIL + 1))
-    fi
-done
+if (($# == 0)); then
+    total=$((PASS + FAIL))
+    for f in report-latex/report.tex docs/REPORT.md README.md; do
+        if grep -qE '(passed: |— )[0-9]+( checks)?' "$f" \
+           && ! grep -qE "(passed: ${total}([^0-9]|$)|${total} checks)" "$f"; then
+            echo "  ${RED}STALE COUNT${RST}: $f does not say ${total} checks"
+            FAIL=$((FAIL + 1))
+        fi
+    done
+fi
 
 [[ $FAIL -eq 0 ]] || exit 1

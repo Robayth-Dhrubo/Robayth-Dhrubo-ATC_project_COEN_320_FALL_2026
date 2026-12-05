@@ -8,9 +8,9 @@
 #  selects qnx_compat.h instead of the Neutrino headers.
 #
 #  The graded QNX build is the per-project Momentics build:
-#      make -C Lab4_ATC      CPU=aarch64le     (or x86_64)
-#      make -C ATC_Computer  CPU=aarch64le
-#      make -C Display       CPU=aarch64le
+#      make -C Lab4_ATC      -f Makefile.qcc CPU=aarch64le     (or x86_64)
+#      make -C ATC_Computer  -f Makefile.qcc CPU=aarch64le
+#      make -C Display       -f Makefile.qcc CPU=aarch64le
 #  ...or simply import the three project folders into Momentics and build.
 #
 #  Targets
