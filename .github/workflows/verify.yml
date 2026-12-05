@@ -19,6 +19,7 @@ jobs:
           if ! command -v timeout >/dev/null && ! command -v gtimeout >/dev/null; then
             brew install coreutils
           fi
+      - run: make qnxcheck
       - run: make -j2 test
   submission:
     runs-on: ubuntu-latest

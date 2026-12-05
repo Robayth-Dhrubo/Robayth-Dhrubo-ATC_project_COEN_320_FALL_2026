@@ -94,7 +94,7 @@ qnxcheck:
 	@echo "type-checking the QNX code paths (no QNX machine required)..."
 	@for p in Lab4_ATC ATC_Computer Display; do \
 		printf '  %-14s ' "$$p"; \
-		$(CXX) -std=gnu++14 $(WARN) -D__QNXNTO__ -D__QNX__ \
+		$(CXX) -std=gnu++14 $(WARN) -DATC_QNX_STUB_CHECK \
 			-Itools/qnx-stub -I$(COMMON) -I$$p/src \
 			-fsyntax-only $$p/src/*.cpp || exit 1; \
 		echo "OK"; \

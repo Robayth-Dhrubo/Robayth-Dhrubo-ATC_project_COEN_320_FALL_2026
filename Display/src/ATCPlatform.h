@@ -22,7 +22,7 @@
 #ifndef ATCPLATFORM_H_
 #define ATCPLATFORM_H_
 
-#if defined(__QNX__) || defined(__QNXNTO__)
+#if defined(__QNX__) || defined(__QNXNTO__) || defined(ATC_QNX_STUB_CHECK)
 #  define ATC_ON_QNX 1
 #else
 #  define ATC_ON_QNX 0
