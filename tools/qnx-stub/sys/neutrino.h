@@ -8,6 +8,18 @@
 #include <signal.h>
 #include <time.h>
 
+#ifdef __APPLE__
+typedef int timer_t;
+struct itimerspec {
+    struct timespec it_interval, it_value;
+};
+extern "C" {
+int timer_create(clockid_t, struct sigevent*, timer_t*);
+int timer_settime(timer_t, int, const struct itimerspec*, struct itimerspec*);
+int timer_delete(timer_t);
+}
+#endif
+
 struct _msg_info {
     uint32_t nd, srcnd; pid_t pid; int32_t tid, chid, scoid, coid;
     int32_t msglen, srcmsglen, dstmsglen; int16_t priority, flags;

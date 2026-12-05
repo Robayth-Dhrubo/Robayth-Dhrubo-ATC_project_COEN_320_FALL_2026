@@ -3,6 +3,59 @@
 
 #include <cstring>
 
+#if defined(__APPLE__) && !ATC_ON_QNX
+
+ATCTimer::ATCTimer(std::uint32_t sec, std::uint32_t msec)
+    : cycles_per_sec(SYSPAGE_ENTRY(qtime)->cycles_per_sec),
+      tick_cycles(0), tock_cycles(0), releases_(0), overruns_(0),
+      periodSeconds_(0.0), lastRelease_(0.0)
+{
+    setTimerSpecification(sec, 1000000u * msec);
+}
+
+ATCTimer::~ATCTimer() = default;
+
+void ATCTimer::setTimerSpecification(std::uint32_t sec, std::uint32_t nanosec)
+{
+    std::lock_guard<std::mutex> lock(timerMutex);
+    period = std::chrono::duration_cast<Clock::duration>(
+        std::chrono::seconds(sec) + std::chrono::nanoseconds(nanosec));
+    deadline = Clock::now() + period;
+    cancelled = false;
+}
+
+void ATCTimer::startTimer()
+{
+    std::lock_guard<std::mutex> lock(timerMutex);
+    deadline = Clock::now() + period;
+    cancelled = false;
+}
+
+bool ATCTimer::waitTimer()
+{
+    std::unique_lock<std::mutex> lock(timerMutex);
+    if (period <= Clock::duration::zero() ||
+        timerWake.wait_until(lock, deadline, [this] { return cancelled; })) {
+        return false;
+    }
+    const auto missed = (Clock::now() - deadline) / period;
+    overruns_ += static_cast<std::uint64_t>(missed);
+    deadline += period * (missed + 1);
+    ++releases_;
+    return true;
+}
+
+void ATCTimer::cancel()
+{
+    {
+        std::lock_guard<std::mutex> lock(timerMutex);
+        cancelled = true;
+    }
+    timerWake.notify_one();
+}
+
+#else
+
 ATCTimer::ATCTimer(std::uint32_t sec, std::uint32_t msec)
     : channel_id(-1), connection_id(-1), timer_id(), timer_created(false),
       cycles_per_sec(1), tick_cycles(0), tock_cycles(0),
@@ -115,6 +168,8 @@ void ATCTimer::cancel()
 {
     if (connection_id != -1) MsgSendPulse(connection_id, 0, 0, 0);
 }
+
+#endif
 
 void ATCTimer::tick() { tick_cycles = ClockCycles(); }
 

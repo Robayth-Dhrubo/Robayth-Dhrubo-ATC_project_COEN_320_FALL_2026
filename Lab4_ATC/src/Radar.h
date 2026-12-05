@@ -62,7 +62,7 @@
 
 class Radar {
 public:
-    explicit Radar(std::uint64_t& tick_counter);
+    explicit Radar(const std::atomic<std::uint64_t>& tick_counter);
     ~Radar();
 
     Radar(const Radar&)            = delete;
@@ -103,7 +103,7 @@ private:
 
     std::vector<msg_plane_info>& getActiveBuffer();
 
-    std::uint64_t&          tick_counter_ref;
+    const std::atomic<std::uint64_t>& tick_counter_ref;
     std::unordered_set<int> planesInAirspace;
 
     std::thread Arrival_Departure;

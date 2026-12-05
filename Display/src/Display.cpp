@@ -129,13 +129,18 @@ void Display::foldAlert(const Message_inter_process& msg)
     }
 
     if (msg.type == MessageType::COLLISION_DETECTED) {
-        const std::size_t count = msg.dataSize / sizeof(CollisionPair);
+        const std::size_t count = std::min(msg.dataSize, msg.data.size()) /
+                                  sizeof(CollisionPair);
         std::vector<CollisionPair> pairs(count);
         if (count) std::memcpy(pairs.data(), msg.data.data(), count * sizeof(CollisionPair));
 
         for (const auto& p : pairs) {
             const std::uint64_t key = pairKey(p.idA, p.idB);
-            const bool isNew = alerts.find(key) == alerts.end();
+            const auto previous = alerts.find(key);
+            const bool isNew = previous == alerts.end();
+            const bool isAlarm = p.timeToViolation <= ALARM_LOOKAHEAD_S;
+            const bool wasAlarm = !isNew &&
+                previous->second.view.timeToViolation <= ALARM_LOOKAHEAD_S;
 
             HeldAlert h;
             h.view.idA             = p.idA;
@@ -146,8 +151,8 @@ void Display::foldAlert(const Message_inter_process& msg)
             h.lastSeen             = now;
             alerts[key] = h;
 
-            if (isNew) {
-                ++alarmTotal;
+            if (isNew || (isAlarm && !wasAlarm)) {
+                if (isAlarm) ++alarmTotal;
                 /* Always name the lower ID first: the pair is unordered, but a
                  * log that calls it "AC2 and AC1" one minute and "AC1 and AC2"
                  * the next is needlessly hard to search. */
@@ -159,8 +164,8 @@ void Display::foldAlert(const Message_inter_process& msg)
                         "ALARM  separation LOST between AC%d and AC%d", lo, hi);
                 else
                     std::snprintf(line, sizeof(line),
-                        "ALARM  AC%d / AC%d predicted to lose separation in %.0f s",
-                        lo, hi, p.timeToViolation);
+                        "%s  AC%d / AC%d predicted to lose separation in %.0f s",
+                        isAlarm ? "ALARM" : "ADVISORY", lo, hi, p.timeToViolation);
                 pushEvent(line);
             }
         }

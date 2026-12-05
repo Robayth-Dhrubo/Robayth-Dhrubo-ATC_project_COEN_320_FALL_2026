@@ -86,6 +86,8 @@ System Navigator** can also drag them across.
 
 ## 4. Running
 
+Configure the x86_64 VM with one virtual CPU for the single-processor timing evaluation.
+
 Order matters: `Lab4_ATC` creates the shared-memory object and registers the
 radar channel, so it must be up before the other two attach. The others retry
 for 15 seconds, so a couple of seconds of slack is fine.

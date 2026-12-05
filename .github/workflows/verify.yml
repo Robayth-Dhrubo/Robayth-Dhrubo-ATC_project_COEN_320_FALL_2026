@@ -1,0 +1,22 @@
+name: Verify ATC simulator
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  simulator:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: runner.os == 'macOS'
+        run: |
+          if ! command -v timeout >/dev/null && ! command -v gtimeout >/dev/null; then
+            brew install coreutils
+          fi
+      - run: make -j2 test

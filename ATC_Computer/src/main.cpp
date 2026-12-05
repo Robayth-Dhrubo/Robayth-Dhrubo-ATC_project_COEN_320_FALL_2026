@@ -52,7 +52,7 @@ int main(int argc, char** argv)
               << " COEN 320 - Simplified En-Route ATC : Computer System\n"
               << " Separation minima: " << CONSTRAINT_X << " x " << CONSTRAINT_Y
               << " horizontal, " << CONSTRAINT_Z << " vertical\n"
-              << " Alarm horizon: violations now or within the look-ahead n\n"
+              << " Alarm horizon: " << ALARM_LOOKAHEAD_S << " s\n"
               << " IPC namespace: '" << ATC_GROUP << "'\n"
               << "============================================================\n";
 

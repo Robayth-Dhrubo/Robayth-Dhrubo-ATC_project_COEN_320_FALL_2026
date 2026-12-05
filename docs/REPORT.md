@@ -215,9 +215,9 @@ times at which separation is lost are the **intersection** of the three
 intervals, clipped to `[0, n]`:
 
 ```
-lo = 0, hi = n
+lo = 0, hi = max(n, 180)
 for each axis: [lo, hi] ← [lo, hi] ∩ axisWindow(p, v, L)
-              if lo > hi: no violation
+              if lo >= hi: no violation
 violation at t = lo
 ```
 
@@ -273,9 +273,7 @@ Pair C is the same calculation with a vertical component:
 y: all *t*, z: `(50.0, 83.3)`. The intersection is `(50.0, 51.4)`: horizontally
 converging from t = 34 s but still 4 000 units apart vertically, so separation
 is not actually lost until **t = 50 s**. A detector that checked only the
-horizontal plane would alarm 16 seconds early. This pair is visible with
-`n = 180` and invisible with `n = 30`, which makes it a convenient demonstration
-of the run-time `n` command.
+horizontal plane would alarm 16 seconds early. The mandatory warning covers this pair with a short forecast.
 
 ---
 

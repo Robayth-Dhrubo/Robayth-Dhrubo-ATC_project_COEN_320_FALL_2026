@@ -291,20 +291,21 @@ PairPrediction ComputerSystem::predictPair(const msg_plane_info& a,
     const double vz = a.VelocityZ - b.VelocityZ;
 
     double lo = 0.0;                                   /* now               */
-    double hi = static_cast<double>(timeConstraintCollisionFreq.load());
+    const int forecast = timeConstraintCollisionFreq.load();
+    double hi = static_cast<double>(std::max(forecast, ALARM_LOOKAHEAD_S));
 
     double tlo, thi;
     if (!axisWindow(px, vx, CONSTRAINT_X, tlo, thi)) return r;
     lo = std::max(lo, tlo); hi = std::min(hi, thi);
-    if (lo > hi) return r;
+    if (lo >= hi) return r;
 
     if (!axisWindow(py, vy, CONSTRAINT_Y, tlo, thi)) return r;
     lo = std::max(lo, tlo); hi = std::min(hi, thi);
-    if (lo > hi) return r;
+    if (lo >= hi) return r;
 
     if (!axisWindow(pz, vz, CONSTRAINT_Z, tlo, thi)) return r;
     lo = std::max(lo, tlo); hi = std::min(hi, thi);
-    if (lo > hi) return r;
+    if (lo >= hi) return r;
 
     const double t = lo;
     r.willViolate     = true;
@@ -350,6 +351,10 @@ void ComputerSystem::checkCollision(std::uint64_t currentTime,
             /* "Emit an alarm if a safety violation is found or if a safety
              *  violation will happen within 3 minutes." */
             const bool now = (pr.timeToViolation <= 0.5);
+            const bool alarm = pr.timeToViolation <= ALARM_LOOKAHEAD_S;
+            const char* heading = "*** SEPARATION ADVISORY";
+            if (now) heading = "*** SEPARATION VIOLATION";
+            else if (alarm) heading = "*** PREDICTED SEPARATION VIOLATION";
             /* The gaps reported are those at the INSTANT the violation
              * begins, which is why the breaching axis reads exactly at its
              * minimum: that instant is by definition where the gap reaches the
@@ -358,8 +363,7 @@ void ComputerSystem::checkCollision(std::uint64_t currentTime,
              * figures are and quotes the minima separately. */
             const int lo = std::min(cp.idA, cp.idB);
             const int hi = std::max(cp.idA, cp.idB);
-            std::cout << (now ? "*** SEPARATION VIOLATION"
-                              : "*** PREDICTED SEPARATION VIOLATION")
+            std::cout << heading
                       << ": Aircraft " << lo << " and " << hi;
             if (!now)
                 std::cout << " in " << std::fixed << std::setprecision(1)
@@ -369,7 +373,7 @@ void ComputerSystem::checkCollision(std::uint64_t currentTime,
                       << ", vertical " << pr.verticalGap
                       << " (minima " << CONSTRAINT_X << "/" << CONSTRAINT_Z << ")"
                       << " | t=" << currentTime << " s ***" << std::endl;
-            ++alarmCount;
+            if (alarm) ++alarmCount;
         }
     }
 

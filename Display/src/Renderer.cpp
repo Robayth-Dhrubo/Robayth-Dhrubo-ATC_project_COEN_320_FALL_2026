@@ -371,6 +371,7 @@ std::string Renderer::feed(const FrameData& f) const
         for (std::size_t i = 0; i < f.alerts.size() && i < 4; ++i) {
             const AlertView& a = f.alerts[i];
             const bool nowv = a.timeToViolation <= 0.5;
+            const bool alarm = a.timeToViolation <= ALARM_LOOKAHEAD_S;
             const int lo = std::min(a.idA, a.idB);
             const int hi = std::max(a.idA, a.idB);
             char line[200];
@@ -385,12 +386,16 @@ std::string Renderer::feed(const FrameData& f) const
                     SEPARATION_X, SEPARATION_Z);
             else
                 std::snprintf(line, sizeof(line),
-                    " *** COLLISION WARNING: Aircraft %d and %d in %.0f s  "
+                    " *** %s: Aircraft %d and %d in %.0f s  "
                     "at onset h=%.0f v=%.0f (minima %.0f/%.0f) ***",
+                    alarm ? "COLLISION WARNING" : "SEPARATION ADVISORY",
                     lo, hi, a.timeToViolation,
                     a.horizontalGap, a.verticalGap,
                     SEPARATION_X, SEPARATION_Z);
-            os << colour(nowv ? AlertLevel::Critical : AlertLevel::Warning)
+            AlertLevel level = AlertLevel::Advisory;
+            if (nowv) level = AlertLevel::Critical;
+            else if (alarm) level = AlertLevel::Warning;
+            os << colour(level)
                << line << reset() << "\n";
         }
         if (f.alerts.size() > 4)

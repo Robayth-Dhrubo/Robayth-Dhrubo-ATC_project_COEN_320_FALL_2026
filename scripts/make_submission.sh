@@ -27,6 +27,7 @@ echo "building the submission package..."
 #    submitted, so only the LaTeX report is rebuilt here. tools/check_numbers.sh
 #    below is what keeps the two from disagreeing.
 make --no-print-directory -C report-latex
+mkdir -p submission
 cp report-latex/report.pdf submission/COEN320_ATC_Report.pdf
 
 # 2. the project files must be valid for both required architectures

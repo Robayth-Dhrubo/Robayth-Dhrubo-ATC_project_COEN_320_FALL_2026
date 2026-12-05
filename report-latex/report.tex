@@ -641,17 +641,17 @@ PairPrediction ComputerSystem::predictPair(const msg_plane_info& a,
     const double vx = a.VelocityX - b.VelocityX;   // and vy, vz
 
     double lo = 0.0;
-    double hi = static_cast<double>(timeConstraintCollisionFreq.load());
+    double hi = static_cast<double>(std::max(timeConstraintCollisionFreq.load(), 180));
     double tlo, thi;
 
     if (!axisWindow(px, vx, CONSTRAINT_X, tlo, thi)) return r;
-    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo > hi) return r;
+    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo >= hi) return r;
 
     if (!axisWindow(py, vy, CONSTRAINT_Y, tlo, thi)) return r;
-    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo > hi) return r;
+    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo >= hi) return r;
 
     if (!axisWindow(pz, vz, CONSTRAINT_Z, tlo, thi)) return r;
-    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo > hi) return r;
+    lo = std::max(lo, tlo);  hi = std::min(hi, thi);  if (lo >= hi) return r;
 
     r.willViolate     = true;
     r.timeToViolation = lo;
@@ -806,7 +806,7 @@ from the same measurement session. Display frame composition measured between
 \subsection{Functional scenarios}
 In the collision scenario, Pair A loses separation at $t=22.5$\,s as expected and turns red on the plan view, vertical profile, and flight list. Pair B crosses horizontally with $14{,}000$ units of vertical separation and produces no false alarm. Pair C enters horizontal proximity at $t=34$\,s while still $4000$ units apart vertically and closing at 60\,units/s; the system correctly predicts separation loss at $t=50$\,s rather than alerting 16 seconds too early.
 
-During the console test, entering \texttt{n 60}, \texttt{info 1}, \texttt{speed 2 - - 40}, and \texttt{alt 1 33000} updated the look-ahead window on the fly, opened the augmented info view for aircraft 1, modified the trajectories of aircraft 1 and 2, and logged every command in \texttt{operator\_commands.log}. The airspace history file recorded full sector snapshots at $t=30$\,s and $t=60$\,s.
+During the console test, entering \texttt{n 1}, \texttt{info 1}, \texttt{speed 2 - - 40}, and \texttt{alt 1 33000} updated the look-ahead window on the fly, opened the augmented info view for aircraft 1, modified the trajectories of aircraft 1 and 2, and logged every command in \texttt{operator\_commands.log}. The airspace history file recorded full sector snapshots at $t=30$\,s and $t=60$\,s.
 
 % -----------------------------------------------------------------------------
 \section{Rate-Monotonic Feasibility}

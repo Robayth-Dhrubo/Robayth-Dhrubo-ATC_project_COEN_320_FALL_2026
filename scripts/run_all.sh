@@ -103,7 +103,7 @@ PIDS+=($!)
 
 # Wait for the shared-memory segment instead of guessing how long it takes.
 for _ in $(seq 1 100); do
-    if [[ -e /dev/shm/dhrubo_radar_shared_mem || -e /dev/shmem/dhrubo_radar_shared_mem ]]; then
+    if grep -q "shared memory .* ready" surveillance.log 2>/dev/null; then
         break
     fi
     sleep 0.1

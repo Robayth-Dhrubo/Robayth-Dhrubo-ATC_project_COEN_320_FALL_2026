@@ -25,7 +25,7 @@
 
 /* Simulation time in seconds, published with every radar sweep so that the
  * downstream processes and the history log share one time base. */
-std::uint64_t tick_counter = 0;
+static std::atomic<std::uint64_t> tick_counter{0};
 std::atomic<bool> running(true);
 
 static void timer_tick()
@@ -34,7 +34,7 @@ static void timer_tick()
     ATCTimer ticker(1, 0);
     while (running.load()) {
         if (!ticker.waitTimer()) break;
-        ++tick_counter;
+        tick_counter.fetch_add(1, std::memory_order_relaxed);
     }
 }
 
@@ -118,7 +118,7 @@ int main(int argc, char** argv)
               << "  worst=" << atc.worstAircraftUpdateMs() << " ms"
               << "  (" << atc.plannedCount() << " aircraft)\n";
     std::cout << "  Radar deadline misses: " << radar.sweepOverruns() << "\n";
-    std::cout << "  Simulated time: " << tick_counter << " s\n";
+    std::cout << "  Simulated time: " << tick_counter.load() << " s\n";
     std::cout << "------------------------------------------------------------\n";
 
     std::cout << "\nSurveillance process exiting.\n";

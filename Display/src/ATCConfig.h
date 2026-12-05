@@ -61,7 +61,8 @@
 /* Default look-ahead for the collision predictor, in seconds.  The project
  * requires the operator to be able to retune this at run time, which the
  * operator console does with CHANGE_TIME_CONSTRAINT_COLLISIONS. */
-#define DEFAULT_LOOKAHEAD_S   180
+#define ALARM_LOOKAHEAD_S     180
+#define DEFAULT_LOOKAHEAD_S   ALARM_LOOKAHEAD_S
 
 /* --------------------------------------------------------- task parameters -
  * Periods in milliseconds.  Under rate-monotonic fixed-priority assignment the

@@ -15,7 +15,7 @@
 /*  Construction / destruction                                               */
 /* ------------------------------------------------------------------------- */
 
-Radar::Radar(std::uint64_t& tick_counter)
+Radar::Radar(const std::atomic<std::uint64_t>& tick_counter)
     : tick_counter_ref(tick_counter),
       Radar_channel(nullptr),          /* set BEFORE any thread starts      */
       activeBufferIndex(0),
@@ -57,7 +57,7 @@ Radar::~Radar()
 
 void Radar::shutdown()
 {
-    if (stopThreads.exchange(true)) return;    /* idempotent                */
+    stopThreads.store(true);
 
     /* The channel is NOT detached here. A channel must be torn down by the
      * thread that receives on it, never by a second thread while the first is
@@ -158,7 +158,7 @@ void Radar::writeToSharedMemory()
     /* --- enter the write side of the seqlock --- */
     sharedMemPtr->seq.fetch_add(1, std::memory_order_acq_rel);   /* -> odd   */
 
-    sharedMemPtr->timestamp     = tick_counter_ref;
+    sharedMemPtr->timestamp     = tick_counter_ref.load(std::memory_order_relaxed);
     sharedMemPtr->count         = n;
     sharedMemPtr->total_entered = totalEntered;
     sharedMemPtr->total_exited  = totalExited;

@@ -30,7 +30,10 @@ CXXSTD   ?= -std=c++17
 WARN     ?= -Wall -Wextra -Wno-unused-parameter
 OPT      ?= -O2
 CXXFLAGS ?= $(CXXSTD) $(WARN) $(OPT) -pthread
-LDLIBS   ?= -lpthread -lrt
+LDLIBS   ?= -lpthread
+ifneq ($(shell uname -s),Darwin)
+LDLIBS   += -lrt
+endif
 
 BUILD    := build
 COMMON   := common

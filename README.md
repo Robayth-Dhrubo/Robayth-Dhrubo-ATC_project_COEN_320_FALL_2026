@@ -20,8 +20,8 @@ far side.
 
 Separation is lost when two aircraft are **simultaneously** closer than 3 000
 units horizontally **and** 1 000 units vertically. The system predicts that
-condition over an operator-adjustable look-ahead window and raises an alarm
-before it occurs.
+condition over an operator-adjustable look-ahead window. Violations within
+180 seconds raise a warning. A longer forecast also shows advisories.
 
 | Requirement (project description §3) | Where it is implemented |
 |---|---|

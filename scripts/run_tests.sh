@@ -17,6 +17,10 @@ cd "$ROOT"
 PASS=0
 FAIL=0
 RESULTS=()
+ATC_TIMEOUT="$(command -v timeout || command -v gtimeout)" || {
+    echo "Install GNU coreutils to run the verification suite." >&2
+    exit 1
+}
 
 RED=$'\e[31m'; GRN=$'\e[32m'; YEL=$'\e[33m'; BLD=$'\e[1m'; RST=$'\e[0m'
 if [[ ! -t 1 ]]; then RED=""; GRN=""; YEL=""; BLD=""; RST=""; fi
@@ -59,7 +63,7 @@ run_scenario() {
     local radar_pid=$!
 
     for _ in $(seq 1 100); do
-        [[ -e /dev/shm/dhrubo_radar_shared_mem || -e /dev/shmem/dhrubo_radar_shared_mem ]] && break
+        grep -q "shared memory .* ready" "$dir/surveillance.log" 2>/dev/null && break
         sleep 0.1
     done
 
@@ -71,7 +75,7 @@ run_scenario() {
     local comp_pid=$!
 
     sleep 1
-    ( cd "$dir" && timeout "$((secs+10))" "$ROOT/build/Display" --period 1000 --ascii \
+    ( cd "$dir" && "$ATC_TIMEOUT" "$((secs+10))" "$ROOT/build/Display" --period 1000 --ascii \
         --frames "$secs" > display.log 2>&1 ) &
     local disp_pid=$!
 
@@ -184,12 +188,18 @@ for sc in "${SCENARIOS[@]}"; do
                        || check "collision: pair C predicted ahead of time" no
                    ;;
         console)   run_scenario console   input/planes_collision.txt 22 \
-                       'n 60\ninfo 1\nspeed 2 - - 40\nalt 1 33000\nclear\n'
+                       'n 1\ninfo 1\nspeed 2 - - 40\nalt 1 33000\nclear\n'
                    cl="logs/test_console/computer.log"
                    ol="logs/test_console/operator_commands.log"
-                   grep -q 'look-ahead n changed to 60' "$cl" \
-                       && check "console: look-ahead changed at run time" ok \
-                       || check "console: look-ahead changed at run time" no
+                   if awk '/look-ahead n changed to 1 s[.]/ { changed = 1 }
+                           /PREDICTED SEPARATION VIOLATION: Aircraft 5 and 6/ {
+                               if (changed) predicted = 1
+                           }
+                           END { exit !predicted }' "$cl"; then
+                       check "console: three-minute warning survives n = 1" ok
+                   else
+                       check "console: three-minute warning survives n = 1" no
+                   fi
                    grep -q 'augmented information for aircraft 1' "$cl" \
                        && check "console: augmented info requested" ok \
                        || check "console: augmented info requested" no

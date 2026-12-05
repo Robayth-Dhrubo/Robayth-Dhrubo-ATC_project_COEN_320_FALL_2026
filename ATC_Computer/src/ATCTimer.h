@@ -15,11 +15,11 @@
  *    4. CLOCK_MONOTONIC replaces CLOCK_REALTIME so that an operator adjusting
  *       the system clock cannot stretch or skip a period.
  *
- *  Mechanism (identical on QNX and under the host shim): a channel is created,
+ *  On QNX and Linux, a channel is created,
  *  a connection is attached back to it, and a timer is armed whose expiry is
  *  delivered to that connection as a pulse.  The task then simply blocks in
  *  MsgReceive() until the pulse arrives.  This is the canonical Neutrino
- *  periodic-task pattern from Experiment 2.
+ *  periodic-task pattern from Experiment 2. macOS uses monotonic deadlines.
  * ============================================================================
  */
 #ifndef ATCTIMER_H_
@@ -34,6 +34,12 @@
 #include <cerrno>
 #include <unistd.h>
 #include <pthread.h>
+
+#if defined(__APPLE__) && !ATC_ON_QNX
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#endif
 
 class ATCTimer {
 public:
@@ -68,6 +74,14 @@ public:
     std::uint64_t overruns() const { return overruns_; }
 
 private:
+#if defined(__APPLE__) && !ATC_ON_QNX
+    using Clock = std::chrono::steady_clock;
+    Clock::duration period{};
+    Clock::time_point deadline{};
+    std::mutex timerMutex;
+    std::condition_variable timerWake;
+    bool cancelled = false;
+#else
     int channel_id;
     int connection_id;
 
@@ -77,6 +91,7 @@ private:
     bool             timer_created;
 
     char msg_buffer[256];
+#endif
 
     std::uint64_t cycles_per_sec;
     std::uint64_t tick_cycles, tock_cycles;

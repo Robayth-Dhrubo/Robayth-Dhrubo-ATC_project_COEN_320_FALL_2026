@@ -81,7 +81,7 @@ void responseTimes(std::vector<Task>& tasks)
 
 int main(int argc, char** argv)
 {
-    /* Defaults are the worst-case execution times measured on the QNX target
+    /* Defaults are worst-case execution times measured on the development host
      * under the HIGH LOAD scenario; see docs/REPORT.md. Override any of them
      * to re-run the analysis against your own measurements. */
     /* Worst value observed for each task across all scenarios of one

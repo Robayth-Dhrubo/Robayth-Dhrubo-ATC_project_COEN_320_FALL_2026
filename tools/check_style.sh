@@ -35,11 +35,11 @@ fi
 report() { echo "  FAIL: $1"; fail=1; }
 
 for f in $files; do
-    if grep -qP '\t' "$f"; then
+    if grep -q $'\t' "$f"; then
         report "$f contains tab characters"
     fi
-    if grep -qP '[ \t]+$' "$f"; then
-        n=$(grep -cP '[ \t]+$' "$f")
+    if grep -qE '[[:blank:]]+$' "$f"; then
+        n=$(grep -cE '[[:blank:]]+$' "$f")
         report "$f has trailing whitespace on $n line(s)"
     fi
     if [[ -s "$f" && -n "$(tail -c1 "$f")" ]]; then

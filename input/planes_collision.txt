@@ -21,7 +21,7 @@
 # -- Pair C: conflict that only develops after a descent -------------------
 # Horizontally converging from t = 34 s, but vertically still 4 000 apart and
 # closing at 60 u/s, so separation is not lost until t = 50 s. Visible with
-# n = 180, invisible with n = 30: good for demonstrating "n <seconds>".
+# a short forecast because the mandatory warning covers the next 180 seconds.
 5       5    30000   60000   22000   250     0       0
 5       6    45000   61000   26000   -100    0       -60
 #
