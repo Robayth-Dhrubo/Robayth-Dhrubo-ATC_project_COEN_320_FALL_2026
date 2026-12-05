@@ -310,6 +310,10 @@ void Display::renderLoop()
             f.events     = events;
             for (const auto& kv : alerts) f.alerts.push_back(kv.second.view);
         }
+        std::stable_sort(f.alerts.begin(), f.alerts.end(),
+                         [](const AlertView& a, const AlertView& b) {
+                             return a.timeToViolation < b.timeToViolation;
+                         });
 
         /* Severity per aircraft: the worst conflict it is involved in. */
         std::map<int, AlertLevel> severity;
@@ -361,8 +365,6 @@ void Display::renderLoop()
         /* One last frame is drawn after the sector drains, so the final state
          * and the totals stay on screen instead of vanishing. */
         if (over) break;
-
-        if (!timer.waitTimer()) break;
     }
 
     overruns = timer.overruns();
