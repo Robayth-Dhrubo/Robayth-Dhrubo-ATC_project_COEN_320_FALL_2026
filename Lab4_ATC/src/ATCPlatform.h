@@ -42,6 +42,7 @@
 #  include "qnx_compat.h"
 #endif
 
+#include <cstddef>
 #include <cstdint>
 
 /* ---------------------------------------------------------------------------
