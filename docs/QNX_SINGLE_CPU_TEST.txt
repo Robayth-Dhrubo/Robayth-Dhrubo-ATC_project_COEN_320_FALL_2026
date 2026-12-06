@@ -1,0 +1,222 @@
+Native test run on a single-vCPU QNX 7.1 x86_64 VM
+All objects were compiled with QNX SDP qcc. The final link used the SDP ntox86_64-gcc driver and libc++ because the sandbox blocked temporary directory creation by the qcc link wrapper.
+The deployed executable checksums matched the cross-build outputs.
+
+Git commit 667f0b9993fadfc51b2fe00cd4e4c8a0f6fc90de
+QNX local_VM_x86_64 7.1.0 2026/06/30-07:43:30EDT x86pc x86_64
+CPU:X86_64 Release:7.1.0  FreeMem:909MB/1023MB BootTime:Dec 06 05:49:04 UTC 2026
+ Actual resident free memory:908Mb
+Processes: 22, Threads: 63
+Processor1: 394802 AMD ?86 F15M1S1 993MHz FPU 
+
+=== QNX 7.1 SCENARIO: low (planes_low.txt, 12s, CPU 0, SCHED_FIFO) ===
+  PASS  low: radar created shared memory
+  PASS  low: radar channel registered
+  PASS  low: aircraft handed off into sector
+  PASS  low: computer attached shared memory
+  PASS  low: display rendered plan view
+  PASS  low: display showed live traffic
+  PASS  low: no crashes
+  PASS  low: shared memory cleaned up on exit
+  tracked=3  alarms=0
+0
+  --- Surveillance timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Radar sweep   (T=1000 ms)  n=15  best=0.1351 ms  avg=3.7075 ms  worst=42.1101 ms
+      Aircraft upd. (T=1000 ms)  worst=0.0640 ms  (3 aircraft)
+  --- Computer timing ---
+    Operator console disabled (--no-console).
+    ------------------- EXECUTION TIME REPORT -------------------
+      Collision check (T=1000 ms)  n=13  best=0.0140 ms  avg=0.1545 ms  worst=0.7594 ms
+  --- Display timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Plan view frame (T=1000 ms)  n=12  best=1.7409 ms  avg=6.4084 ms  worst=10.3352 ms
+      Display deadline misses: 0
+    Display exiting after 12 frame(s).
+
+=== QNX 7.1 SCENARIO: medium (planes_medium.txt, 15s, CPU 0, SCHED_FIFO) ===
+  PASS  medium: radar created shared memory
+  PASS  medium: radar channel registered
+  PASS  medium: aircraft handed off into sector
+  PASS  medium: computer attached shared memory
+  PASS  medium: display rendered plan view
+  PASS  medium: display showed live traffic
+  PASS  medium: no crashes
+  PASS  medium: shared memory cleaned up on exit
+  tracked=12  alarms=16
+  --- Surveillance timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Radar sweep   (T=1000 ms)  n=17  best=0.4712 ms  avg=3.5893 ms  worst=30.6973 ms
+      Aircraft upd. (T=1000 ms)  worst=0.0960 ms  (12 aircraft)
+  --- Computer timing ---
+    Operator console disabled (--no-console).
+    ------------------- EXECUTION TIME REPORT -------------------
+      Collision check (T=1000 ms)  n=16  best=1.0785 ms  avg=2.7164 ms  worst=5.8999 ms
+  --- Display timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Plan view frame (T=1000 ms)  n=15  best=5.4997 ms  avg=7.7285 ms  worst=14.1891 ms
+      Display deadline misses: 0
+    Display exiting after 15 frame(s).
+
+=== QNX 7.1 SCENARIO: high (planes_high.txt, 18s, CPU 0, SCHED_FIFO) ===
+  PASS  high: radar created shared memory
+  PASS  high: radar channel registered
+  PASS  high: aircraft handed off into sector
+  PASS  high: computer attached shared memory
+  PASS  high: display rendered plan view
+  PASS  high: display showed live traffic
+  PASS  high: no crashes
+  PASS  high: shared memory cleaned up on exit
+  tracked=28  alarms=65
+  --- Surveillance timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Radar sweep   (T=1000 ms)  n=20  best=0.7094 ms  avg=4.0723 ms  worst=33.6268 ms
+      Aircraft upd. (T=1000 ms)  worst=0.0650 ms  (28 aircraft)
+  --- Computer timing ---
+    Operator console disabled (--no-console).
+    ------------------- EXECUTION TIME REPORT -------------------
+      Collision check (T=1000 ms)  n=19  best=1.3177 ms  avg=4.5074 ms  worst=7.4777 ms
+  --- Display timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Plan view frame (T=1000 ms)  n=18  best=4.3612 ms  avg=8.6980 ms  worst=12.8974 ms
+      Display deadline misses: 0
+    Display exiting after 18 frame(s).
+
+=== QNX 7.1 SCENARIO: overload (planes_overload.txt, 20s, CPU 0, SCHED_FIFO) ===
+  PASS  overload: radar created shared memory
+  PASS  overload: radar channel registered
+  PASS  overload: aircraft handed off into sector
+  PASS  overload: computer attached shared memory
+  PASS  overload: display rendered plan view
+  PASS  overload: display showed live traffic
+  PASS  overload: no crashes
+  PASS  overload: shared memory cleaned up on exit
+  tracked=72  alarms=162
+  --- Surveillance timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Radar sweep   (T=1000 ms)  n=25  best=0.8714 ms  avg=24.6650 ms  worst=406.5273 ms
+      Aircraft upd. (T=1000 ms)  worst=0.0920 ms  (72 aircraft)
+  --- Computer timing ---
+    Operator console disabled (--no-console).
+    ------------------- EXECUTION TIME REPORT -------------------
+      Collision check (T=1000 ms)  n=21  best=1.1496 ms  avg=6.0293 ms  worst=8.9925 ms
+  --- Display timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Plan view frame (T=1000 ms)  n=20  best=2.7544 ms  avg=9.4460 ms  worst=15.7299 ms
+      Display deadline misses: 0
+    Display exiting after 20 frame(s).
+
+=== QNX 7.1 SCENARIO: collision (planes_collision.txt, 30s, CPU 0, SCHED_FIFO) ===
+  PASS  collision: radar created shared memory
+  PASS  collision: radar channel registered
+  PASS  collision: aircraft handed off into sector
+  PASS  collision: computer attached shared memory
+  PASS  collision: display rendered plan view
+  PASS  collision: display showed live traffic
+  PASS  collision: no crashes
+  PASS  collision: shared memory cleaned up on exit
+  tracked=8  alarms=57
+  --- Surveillance timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Radar sweep   (T=1000 ms)  n=32  best=0.2221 ms  avg=1.7340 ms  worst=28.2521 ms
+      Aircraft upd. (T=1000 ms)  worst=0.0550 ms  (8 aircraft)
+  --- Computer timing ---
+    Operator console disabled (--no-console).
+    ------------------- EXECUTION TIME REPORT -------------------
+      Collision check (T=1000 ms)  n=31  best=1.0305 ms  avg=4.3122 ms  worst=39.6838 ms
+  --- Display timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Plan view frame (T=1000 ms)  n=30  best=2.0860 ms  avg=5.6110 ms  worst=9.8819 ms
+      Display deadline misses: 0
+    Display exiting after 30 frame(s).
+  PASS  collision: pair A separation loss detected
+  PASS  collision: pair B correctly NOT alarmed
+  PASS  collision: pair C predicted ahead of time
+
+=== QNX 7.1 SCENARIO: console (planes_collision.txt, 22s, CPU 0, SCHED_FIFO) ===
+  PASS  console: radar created shared memory
+  PASS  console: radar channel registered
+  PASS  console: aircraft handed off into sector
+  PASS  console: computer attached shared memory
+  PASS  console: display rendered plan view
+  PASS  console: display showed live traffic
+  PASS  console: no crashes
+  PASS  console: shared memory cleaned up on exit
+  tracked=8  alarms=19
+  --- Surveillance timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Radar sweep   (T=1000 ms)  n=24  best=0.1701 ms  avg=2.1857 ms  worst=26.2741 ms
+      Aircraft upd. (T=1000 ms)  worst=0.1041 ms  (8 aircraft)
+  --- Computer timing ---
+    atc> Collision look-ahead n changed to 60 s.
+    atc> Operator requested augmented information for aircraft 1.
+    atc> Operator cleared the augmented-information panel.
+    ------------------- EXECUTION TIME REPORT -------------------
+      Collision check (T=1000 ms)  n=23  best=0.0370 ms  avg=2.1658 ms  worst=4.2571 ms
+  --- Display timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Plan view frame (T=1000 ms)  n=22  best=2.0060 ms  avg=7.0478 ms  worst=13.4507 ms
+      Display deadline misses: 0
+    Display exiting after 22 frame(s).
+  PASS  console: look-ahead changed at run time
+  PASS  console: augmented info requested
+  PASS  console: order delivered to an aircraft
+  PASS  console: operator commands logged to file
+  PASS  console: no command rejected
+  PASS  console: aircraft applied the order
+
+=== QNX 7.1 SCENARIO: history (planes_collision.txt, 70s, CPU 0, SCHED_FIFO) ===
+  PASS  history: radar created shared memory
+  PASS  history: radar channel registered
+  PASS  history: aircraft handed off into sector
+  PASS  history: computer attached shared memory
+  PASS  history: display rendered plan view
+  PASS  history: display showed live traffic
+  PASS  history: no crashes
+  PASS  history: shared memory cleaned up on exit
+  tracked=8  alarms=90
+  --- Surveillance timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Radar sweep   (T=1000 ms)  n=72  best=0.2751 ms  avg=1.3155 ms  worst=35.1186 ms
+      Aircraft upd. (T=1000 ms)  worst=0.0840 ms  (8 aircraft)
+  --- Computer timing ---
+    Operator console disabled (--no-console).
+    ------------------- EXECUTION TIME REPORT -------------------
+      Collision check (T=1000 ms)  n=71  best=0.0810 ms  avg=2.7497 ms  worst=11.5528 ms
+  --- Display timing ---
+    ------------------- EXECUTION TIME REPORT -------------------
+      Plan view frame (T=1000 ms)  n=70  best=1.7949 ms  avg=7.1688 ms  worst=13.8719 ms
+      Display deadline misses: 0
+    Display exiting after 70 frame(s).
+  PASS  history: airspace written to the history file
+  PASS  history: per-aircraft rows recorded (16)
+  PASS  history: logged on a 30 s period (2 snapshots)
+
+==========================================
+ QNX 7.1 SUMMARY: passed=68  failed=0
+==========================================
+
+4137097030    1835176 Lab4_ATC
+ 812045548    1818416 ATC_Computer
+1441015895    2966928 Display
+test_low
+test_low/surveillance.log:  Radar deadline misses: 0
+test_low/display.log:  Display deadline misses: 0
+test_medium
+test_medium/surveillance.log:  Radar deadline misses: 0
+test_medium/display.log:  Display deadline misses: 0
+test_high
+test_high/surveillance.log:  Radar deadline misses: 0
+test_high/display.log:  Display deadline misses: 0
+test_overload
+test_overload/surveillance.log:  Radar deadline misses: 0
+test_overload/display.log:  Display deadline misses: 0
+test_collision
+test_collision/surveillance.log:  Radar deadline misses: 0
+test_collision/display.log:  Display deadline misses: 0
+test_console
+test_console/surveillance.log:  Radar deadline misses: 0
+test_console/display.log:  Display deadline misses: 0
+test_history
+test_history/surveillance.log:  Radar deadline misses: 0
+test_history/display.log:  Display deadline misses: 0
